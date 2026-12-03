@@ -177,9 +177,19 @@
   --face-map-cell: 7px;
   --face-map-gap: 5px;
   --face-map-rows: 3;
+  --face-map-columns: 4;
   --face-map-height: calc(
     var(--face-map-cell) * var(--face-map-rows) + var(--face-map-gap) * (var(--face-map-rows) - 1)
   );
+  --face-map-width: calc(
+    var(--face-map-cell) * var(--face-map-columns) + var(--face-map-gap) * (var(--face-map-columns) - 1)
+  );
+  /* Clear of the column a label strip occupies, on every face rather than only the ones that
+   * have one. The dots are a fixed landmark: a panel you have to re-find them on each time it
+   * turns is worse than a few millimetres of margin the strip never uses. */
+  --face-map-left: calc(1vw + var(--label-strip-width));
+  /* Between the dots and the dashboard's chips, which share their line. */
+  --face-map-toggles-gap: 1.2rem;
   /* The clock sits flush; the sections below it are inset, as on the dashboard replaced. */
   --section-indent: 0.6rem;
 
@@ -533,6 +543,24 @@ body {
 
 .dashboard__right {
   gap: var(--rail-gap);
+}
+
+/* The chips hang beside the face map, their middle on the line the dots' middle is on. They are
+ * laid over the panel like the map; while any is showing, the column stops short of that line so
+ * the agenda never runs under them, and the rest of the time it keeps its foot. Under the
+ * transcript, which is only words. */
+.dashboard__toggles {
+  position: absolute;
+  left: calc(var(--face-map-left) + var(--face-map-width) + var(--face-map-toggles-gap));
+  bottom: var(--announcement-axis);
+  z-index: 2;
+  transform: translateY(50%);
+}
+
+.dashboard__left--over-map {
+  padding-bottom: calc(
+    var(--announcement-axis) + var(--face-map-height) / 2 + var(--panel-gap) - var(--panel-padding)
+  );
 }
 
 /* The camera gives up height before the gauges do, so both always fit. */
@@ -996,16 +1024,13 @@ body {
  * still says which way the faces sit. */
 .face-map {
   position: fixed;
-  /* Clear of the column a label strip occupies, on every face rather than only the ones that
-   * have one. The dots are a fixed landmark: a panel you have to re-find them on each time it
-   * turns is worse than a few millimetres of margin the strip never uses. */
-  left: calc(1vw + var(--label-strip-width));
+  left: var(--face-map-left);
   /* Hung so the middle of the dots sits on the middle of a one-row announcement, rather than
    * on a margin of its own. The two share the bottom of the panel and should share a line. */
   bottom: calc(var(--announcement-axis) - var(--face-map-height) / 2);
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(4, var(--face-map-cell));
+  grid-template-columns: repeat(var(--face-map-columns), var(--face-map-cell));
   gap: var(--face-map-gap);
 }
 
