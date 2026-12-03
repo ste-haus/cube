@@ -16,12 +16,14 @@
   import { agenda } from "../lib/agenda.svelte";
   import { faceVisibility } from "../lib/cube.svelte";
   import { ha } from "../lib/state.svelte";
+  import { shownToggles } from "../lib/toggles";
   import { shownMap } from "../lib/travel";
   import type { DashboardConfig } from "../lib/types";
 
   let { config }: { config: DashboardConfig } = $props();
 
   const visibility = faceVisibility();
+  const toggles = $derived(shownToggles(config.toggles, (entityId) => ha.isOn(entityId)));
   const camera = $derived(config.camera ? shownMap(config.camera, (entityId) => ha.isOn(entityId)) : null);
 
   /* Calendars are fetched per panel, so a face turned away should not be asking for them. The
@@ -43,7 +45,7 @@
     <Indicators indicators={config.indicators} statusIndicators={config.status_indicators} />
   </header>
 
-  <div class="dashboard__left">
+  <div class="dashboard__left" class:dashboard__left--over-map={toggles.length > 0}>
     <Clock clock={config.clock} />
     <Notices notices={config.notices} title={config.labels.notices} calendars={config.agenda.calendars} {config} />
     <Agenda
@@ -51,7 +53,6 @@
       title={config.labels.agenda}
       countEntities={config.item_count_entities}
     />
-    <Toggles toggles={config.toggles} />
   </div>
 
   <div class="dashboard__center">
@@ -73,6 +74,13 @@
     {/if}
     <Gauges row={config.fuel} />
   </div>
+
+  <!-- Out of the column and onto the line the face map sits on, beside the dots. -->
+  {#if toggles.length}
+    <div class="dashboard__toggles">
+      <Toggles {toggles} />
+    </div>
+  {/if}
 
   {#if config.thermostat}
     <Thermostat thermostat={config.thermostat} />

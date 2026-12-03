@@ -2,6 +2,7 @@
   import Icon from "../lib/Icon.svelte";
   import { pending } from "../lib/pending.svelte";
   import { ha } from "../lib/state.svelte";
+  import { shownToggles } from "../lib/toggles";
   import type { Toggle } from "../lib/types";
 
   /*
@@ -18,7 +19,7 @@
   const PRIMARY = "var(--color-primary)";
   const PRIMARY_BUTTON = 0;
 
-  const visible = $derived(toggles.filter((item) => !item.visible_when || ha.isOn(item.visible_when)));
+  const visible = $derived(shownToggles(toggles, (entityId) => ha.isOn(entityId)));
 
   let holding = $state<string | null>(null);
   let holdTimer: number | null = null;
