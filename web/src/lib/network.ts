@@ -1,4 +1,4 @@
-import type { HistoryState, NetworkMap, NetworkStop } from "./types";
+import type { Container, HistoryState, NetworkMap, NetworkStop } from "./types";
 
 /*
  * The network map is laid out the way a metro map is: one row per stop, down the page, and a
@@ -434,4 +434,12 @@ export function loadOf(share: number, busyAt: number, fullAt: number): Load {
   }
 
   return share >= busyAt ? BUSY : RESTING;
+}
+
+/** A one-shot job that exited cleanly; one that failed is in `error` instead. */
+export const COMPLETED = "completed";
+
+/** The containers a card lists: all of them, or with `showJobs` off, all but the jobs that finished cleanly. */
+export function listedContainers(containers: Container[], showJobs: boolean): Container[] {
+  return showJobs ? containers : containers.filter((container) => container.state !== COMPLETED);
 }

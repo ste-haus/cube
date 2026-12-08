@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from "../lib/Icon.svelte";
   import { ha } from "../lib/state.svelte";
+  import { listedContainers } from "../lib/network";
   import { PULSE_MS } from "../lib/travel";
   import type { Container, NetworkContainers } from "../lib/types";
 
@@ -11,6 +12,8 @@
    * Running is primary, as an up stop on the map is; one at work turns a braille spinner for its
    * mark and pulses between white and grey while it is; a one-shot that finished and one that was stopped
    * rest in grey, since both were meant; one in trouble is secondary and pulses until it recovers.
+   * A one-shot that finished is left off unless the card shows jobs; one that failed is in trouble,
+   * so it is always listed.
    * A record's `detail`, when it has one, stands where its uptime would. A summary, when the card
    * names one, closes the list on a line of its own.
    */
@@ -32,7 +35,9 @@
 
   let { containers }: { containers: NetworkContainers } = $props();
 
-  const listed = $derived(ha.attribute<Container[]>(containers.entity_id, CONTAINERS_ATTRIBUTE) ?? []);
+  const listed = $derived(
+    listedContainers(ha.attribute<Container[]>(containers.entity_id, CONTAINERS_ATTRIBUTE) ?? [], containers.show_jobs),
+  );
   const summary = $derived(
     containers.summary ? ha.reading({ entity_id: containers.summary.entity_id, attribute: containers.summary.attribute }) : null,
   );

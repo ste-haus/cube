@@ -492,6 +492,8 @@ export interface NetworkContainers {
   columns: number;
   /** `small` to fit a long list, or `regular` to match a card of readings' rows. */
   size: "small" | "regular";
+  /** Whether one-shot jobs that finished cleanly are listed; a job that failed always is. */
+  show_jobs: boolean;
   summary: NetworkContainersSummary | null;
   switch: CriticalSwitch | null;
 }

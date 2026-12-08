@@ -1809,6 +1809,10 @@ class NetworkContainers(BaseModel):
         default=DEFAULT_CONTAINERS_SIZE,
         description="`small` to fit a long list, or `regular` to set its rows as a card of readings sets its own",
     )
+    show_jobs: bool = Field(
+        default=False,
+        description="List one-shot jobs that finished cleanly; a job that failed is listed either way",
+    )
     summary: NetworkContainersSummary | None = None
     switch: CriticalSwitch | None = None
 
