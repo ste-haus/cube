@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { averaged, bootedAt, BUSY, CAUTION, FULL, RESTING, loadOf, END, INTERCHANGE, STOP, INLINE, TERMINUS, WARNING, formatLatency, formatRuntime, formatSpan, formatStat, heartbeatSlices, layoutMap, routeBetween, tierOf, uptimeSlices } from "../network";
-import type { HistoryState, NetworkStop } from "../types";
+import { averaged, bootedAt, BUSY, CAUTION, FULL, RESTING, loadOf, END, INTERCHANGE, STOP, INLINE, TERMINUS, WARNING, formatLatency, formatRuntime, formatSpan, formatStat, heartbeatSlices, layoutMap, listedContainers, routeBetween, tierOf, uptimeSlices } from "../network";
+import type { Container, HistoryState, NetworkStop } from "../types";
 
 function stop(name: string, extra: Partial<NetworkStop> = {}): NetworkStop {
   return {
@@ -250,5 +250,25 @@ describe("formatting", () => {
   it("reads runtime as minutes, then hours", () => {
     expect(formatRuntime(1320)).toBe("22 min");
     expect(formatRuntime(5400)).toBe("1:30");
+  });
+});
+
+describe("listedContainers", () => {
+  function container(name: string, state: string): Container {
+    return { name, state, status: state, uptime: "1h 0m" };
+  }
+
+  const running = container("web", "ok");
+  const finished = container("seed", "completed");
+  const failed = container("secrets", "error");
+  const stopped = container("spare", "stopped");
+  const all = [running, finished, failed, stopped];
+
+  it("leaves out the jobs that finished cleanly unless asked for them", () => {
+    expect(listedContainers(all, false)).toEqual([running, failed, stopped]);
+  });
+
+  it("lists everything when asked for jobs", () => {
+    expect(listedContainers(all, true)).toEqual(all);
   });
 });

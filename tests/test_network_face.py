@@ -165,6 +165,7 @@ def test_the_defaults_are_as_documented():
     assert options["media"]["hide_idle"] is False
     assert options["containers"][0]["columns"] == DEFAULT_CONTAINERS_COLUMNS
     assert options["containers"][0]["size"] == DEFAULT_CONTAINERS_SIZE
+    assert options["containers"][0]["show_jobs"] is False
     assert options["stats"]["size"] == DEFAULT_STATS_SIZE
     assert options["bus"]["size"] == DEFAULT_STATS_SIZE
 
