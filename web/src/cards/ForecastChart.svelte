@@ -4,9 +4,12 @@
   import type { ChartColumn, ChartLine } from "../lib/forecast.svelte";
 
   /*
-   * A forecast drawn as a chart: labels across the top, smooth lines of temperatures in pills, the
-   * sky under each column, and optionally the chance of rain or snow as a shaded curve behind them
-   * all. The week and the hours both draw this way, so the two views read as one card.
+   * A forecast drawn as a chart: smooth lines of temperatures in pills, the sky under each column,
+   * and optionally the chance of rain or snow as a shaded curve behind them all. The week heads
+   * each column with its day; the hours mark where they run from and to in the chart's bottom
+   * corners, below the band the line keeps to, so the times stay with the chart rather than
+   * reading as the ends of whatever sits above it. The week and the hours both draw this way, so
+   * the two views read as one card.
    */
 
   const DEGREE = "°";
@@ -59,12 +62,7 @@
 
 {#if columns.length > 0}
   <section class="forecast" style:--forecast-columns={columns.length}>
-    {#if span}
-      <div class="forecast__span">
-        <span class="forecast__label">{span.start}</span>
-        <span class="forecast__label">{span.end}</span>
-      </div>
-    {:else}
+    {#if !span}
       <div class="forecast__row">
         {#each columns as column (column.key)}
           <span class="forecast__label">{column.label}</span>
@@ -118,6 +116,11 @@
           {/if}
         {/each}
       {/each}
+
+      {#if span}
+        <span class="forecast__span forecast__span--start">{span.start}</span>
+        <span class="forecast__span forecast__span--end">{span.end}</span>
+      {/if}
     </div>
 
     <div class="forecast__row">
@@ -247,11 +250,28 @@
     color: var(--forecast-falling-color);
   }
 
-  /* Where the chart runs from and to, at its two edges. */
+  /* Where the chart runs from and to, in its bottom corners: below the line's band, so no pill can
+   * land on them, and over a backing so the rain's edge does not run through the type. */
   .forecast__span {
-    display: flex;
-    flex: 0 0 auto;
-    justify-content: space-between;
+    position: absolute;
+    bottom: var(--forecast-span-inset);
+    padding: var(--forecast-span-padding);
+    border-radius: var(--forecast-span-radius);
+    background-color: var(--forecast-span-backing);
+    color: var(--color-muted);
+    font-size: var(--forecast-span-size);
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .forecast__span--start {
+    left: var(--forecast-span-inset);
+  }
+
+  .forecast__span--end {
+    right: var(--forecast-span-inset);
   }
 
   .forecast__icon {

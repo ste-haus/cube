@@ -410,6 +410,12 @@
   /* The same for the hours and the week, so sliding from one to the other keeps the sky's size. */
   --forecast-icon-size: 2.2rem;
   --forecast-dot-size: 0.5rem;
+  /* The hours' "Now" and end time, in the chart's bottom corners. */
+  --forecast-span-size: 1rem;
+  --forecast-span-inset: 0.4rem;
+  --forecast-span-padding: 0.1em 0.45em;
+  --forecast-span-radius: 0.35em;
+  --forecast-span-backing: color-mix(in srgb, var(--color-background) 65%, transparent);
 
   --horizon-moon-dark-color: #3d3d3d;
   --horizon-moon-lit-color: #d6d6d6;
