@@ -933,11 +933,14 @@ body {
   height: 100%;
 }
 
-/* The forecast takes whatever height the right column has left under the bars. */
+/* The forecast takes whatever height the right column has left under the bars. It has no heading
+ * of its own, so it sits as close under the sun's path as the panel's own rows sit, rather than
+ * the rail's wider spacing apart. */
 .weather-face .weather-face__rail > .forecast-card {
   flex: 1 1 0;
   min-height: 0;
   height: auto;
+  margin-top: calc(var(--panel-gap) - var(--weather-rail-gap));
 }
 
 /* The sky now in the middle of the row, with the wind and how it feels each centred in the space to
