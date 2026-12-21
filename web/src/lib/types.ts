@@ -36,6 +36,7 @@ export interface Indicator extends Reading {
   precision: number | null;
   scale: ThresholdScale | null;
   bearing: Reading | null;
+  daylight_meter: string | null;
 }
 
 export interface StatusIndicator extends Reading {

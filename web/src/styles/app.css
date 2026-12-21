@@ -240,6 +240,10 @@
   --clock-time-size: 5.53rem;
   --clock-date-size: 1.85rem;
   --indicator-size: 1.72rem;
+  --indicator-meter-height: 2px;
+  --indicator-meter-inset: -7px;
+  --indicator-meter-track: var(--color-faint);
+  --indicator-meter-night: var(--color-background);
   --notice-size: 1.2rem;
   --agenda-size: 1.2rem;
   --agenda-time-size: 1rem;
@@ -519,7 +523,9 @@ body {
 .dashboard__header {
   grid-area: header;
   min-width: 0;
-  overflow: hidden;
+  /* Clipped only across, so a meter under a reading can hang into the gap below the row. */
+  overflow-x: clip;
+  overflow-y: visible;
 }
 .dashboard__left {
   grid-area: left;

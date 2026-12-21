@@ -40,6 +40,7 @@ NOTICES = {
         "mdi:package-variant-closed",
     ),
     "sensor.example_notice_collection_day": ("Recycling goes out tonight", "mdi:recycle"),
+    "sensor.example_notice_solstice": ("Shortest day of the year tomorrow", "mdi:theme-light-dark"),
 }
 
 CAMERAS = {
@@ -106,6 +107,7 @@ STATES: dict[str, Any] = {
     "sensor.example_allergy_index": "3.1",
     "sensor.example_sunrise": ("07:23", {"local_time": "07:23"}),
     "sensor.example_sunset": ("19:16", {"local_time": "19:16"}),
+    "sensor.example_time_of_day": ("day", {"remaining_short": "4:56", "icon": "ste:day-time"}),
     "sensor.example_agenda_count": "6",
     "sensor.example_notice_count": "3",
     "sensor.example_vehicle_one_fuel_level": "78",
