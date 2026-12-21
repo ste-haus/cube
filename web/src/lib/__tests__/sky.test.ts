@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { curveValue, dayCurve, daylightAt, moonLitPath, SKY_WIDTH, skyAt, timeLeft } from "../sky";
+import { curveValue, dayCurve, daylightAt, moonLitPath, SKY_WIDTH, skyAt, sunMeter, timeLeft } from "../sky";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HALF = 0.5;
@@ -225,5 +225,26 @@ describe("moonLitPath", () => {
 
     expect(crescent.outer).toBe(ANTICLOCKWISE);
     expect(crescent.inner).toBe(CLOCKWISE);
+  });
+});
+
+describe("sunMeter", () => {
+  it("is empty at either end of the stretch", () => {
+    expect(sunMeter(0)).toBe(0);
+    expect(sunMeter(1)).toBe(0);
+  });
+
+  it("is full at its middle", () => {
+    expect(sunMeter(0.5)).toBe(1);
+  });
+
+  it("rises and falls in a straight line", () => {
+    expect(sunMeter(0.25)).toBeCloseTo(0.5);
+    expect(sunMeter(0.75)).toBeCloseTo(0.5);
+  });
+
+  it("treats progress past either end as at that end", () => {
+    expect(sunMeter(-0.2)).toBe(0);
+    expect(sunMeter(1.3)).toBe(0);
   });
 });

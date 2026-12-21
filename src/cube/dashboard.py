@@ -145,7 +145,9 @@ class Indicator(Reading):
     """A header reading, optionally colored by a threshold scale.
 
     `bearing` renders a compass point beside the value, for readings that have a direction as
-    well as a magnitude.
+    well as a magnitude. `daylight_meter` names a zone, and draws a slim bar under the reading
+    tracing the sun over it: filling to solar noon and emptying to sunset, then darkening to solar
+    midnight and clearing to sunrise.
     """
 
     icon: str = ""
@@ -154,6 +156,7 @@ class Indicator(Reading):
     precision: int | None = Field(default=None, description="Decimal places to round a numeric reading to")
     scale: ThresholdScale | None = None
     bearing: Reading | None = None
+    daylight_meter: str | None = Field(default=None, description="The zone whose sun the meter follows")
 
 
 class StatusIndicator(Reading):
@@ -2393,6 +2396,9 @@ class Dashboard(BaseModel):
         for indicator in self.indicators:
             if indicator.bearing:
                 entities.add(indicator.bearing.entity_id)
+
+            if indicator.daylight_meter:
+                entities.add(indicator.daylight_meter)
 
         for notice in self.notices:
             entities.update(notice.entities)

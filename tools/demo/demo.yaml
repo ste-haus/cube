@@ -271,6 +271,12 @@ indicators:
         - { at: 7.2, color: "#fc8803" }
         - { at: 4.8, color: "#11fcf7" }
 
+  - icon_attribute: icon
+    icon: ste:day-time
+    entity_id: sensor.example_time_of_day
+    attribute: remaining_short
+    daylight_meter: zone.home
+
   - icon: mdi:weather-sunset-up
     entity_id: sensor.example_sunrise
     attribute: local_time
@@ -294,6 +300,7 @@ notices:
   - entity_id: sensor.example_notice_delivery
   - entity_id: sensor.example_notice_collection_day
     pulsing: true
+  - entity_id: sensor.example_notice_solstice
 
 agenda:
   empty_text: Nothing today.

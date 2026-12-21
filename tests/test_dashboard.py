@@ -233,6 +233,13 @@ def test_a_state_colour_may_name_the_palette():
     assert Dashboard.model_validate(document).status_indicators[0].state_colors == {"Unsafe": PRIMARY}
 
 
+def test_the_panel_subscribes_to_a_daylight_meters_zone():
+    zone = "zone.home"
+    document = profiles() | {"indicators": [{"entity_id": "sensor.time_of_day", "daylight_meter": zone}]}
+
+    assert zone in Dashboard.model_validate(document).allowed_entities
+
+
 def test_only_colour_settings_are_read_as_palette_names():
     document = profiles() | {
         "agenda": {"calendars": [{"entity_id": "calendar.a", "name": "primary", "color": "#ffffff"}]}

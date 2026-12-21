@@ -295,6 +295,16 @@ export function daylightAt(now: Date, latitude: number, longitude: number): Dayl
 }
 
 /**
+ * How far through its rise and fall a stretch of daylight or darkness is: 0 at either end, 1 at
+ * its middle, which is solar noon by day and solar midnight by night, in a straight line between.
+ */
+export function sunMeter(progress: number): number {
+  const clamped = Math.min(Math.max(progress, 0), 1);
+
+  return 1 - Math.abs(clamped / HALF - 1);
+}
+
+/**
  * How long until something, in one unit: whole hours down to the last one, then minutes.
  *
  * Hours are rounded down, so a reading never claims more time than is left, and minutes are
