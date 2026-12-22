@@ -1,7 +1,7 @@
 <script lang="ts">
   import Icon from "../lib/Icon.svelte";
   import { compassPoint, thresholdColor } from "../lib/format";
-  import { daylightAt, sunMeter } from "../lib/sky";
+  import { daylightAt, sunMeter, type MeterFill } from "../lib/sky";
   import { ha } from "../lib/state.svelte";
   import type { Indicator, StatusIndicator } from "../lib/types";
 
@@ -58,8 +58,8 @@
     return () => window.clearInterval(timer);
   });
 
-  /** How full the daylight meter is and whether it is the night's, or null without a meter or a sun. */
-  function meterFor(indicator: Indicator): { fill: number; night: boolean } | null {
+  /** Where the daylight meter's fill lies and whether it is the night's, or null without a meter or a sun. */
+  function meterFor(indicator: Indicator): { fill: MeterFill; night: boolean } | null {
     const zone = indicator.daylight_meter;
     const latitude = ha.attribute<number>(zone, LATITUDE_ATTRIBUTE);
     const longitude = ha.attribute<number>(zone, LONGITUDE_ATTRIBUTE);
@@ -119,7 +119,8 @@
             <span
               class="indicators__meter-fill"
               class:indicators__meter-fill--night={meter.night}
-              style:width="{meter.fill * PERCENT}%"
+              style:left="{meter.fill.start * PERCENT}%"
+              style:right="{(1 - meter.fill.end) * PERCENT}%"
             ></span>
           </span>
         {/if}
@@ -168,15 +169,10 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 0;
     background: currentColor;
   }
 
-  /* Night darkens the track from the right, so sunset hands over from the day's fill at the left
-     and sunrise takes it back. */
   .indicators__meter-fill--night {
-    left: auto;
-    right: 0;
     background: var(--indicator-meter-night);
   }
 

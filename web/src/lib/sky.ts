@@ -294,14 +294,21 @@ export function daylightAt(now: Date, latitude: number, longitude: number): Dayl
   };
 }
 
-/**
- * How far through its rise and fall a stretch of daylight or darkness is: 0 at either end, 1 at
- * its middle, which is solar noon by day and solar midnight by night, in a straight line between.
- */
-export function sunMeter(progress: number): number {
-  const clamped = Math.min(Math.max(progress, 0), 1);
+/** The part of a meter its fill covers, as fractions of the meter's length from its left. */
+export interface MeterFill {
+  start: number;
+  end: number;
+}
 
-  return 1 - Math.abs(clamped / HALF - 1);
+/**
+ * Where the fill lies on a meter of a stretch of daylight or darkness. It enters from the left
+ * until it covers the meter at the middle of the stretch, which is solar noon by day and solar
+ * midnight by night, then leaves by the right, so its moving edge always travels left to right.
+ */
+export function sunMeter(progress: number): MeterFill {
+  const halves = Math.min(Math.max(progress, 0), 1) / HALF;
+
+  return { start: Math.max(halves - 1, 0), end: Math.min(halves, 1) };
 }
 
 /**

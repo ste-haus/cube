@@ -156,7 +156,7 @@ indicators:
 | `suffix` | Appended to the value, e.g. `%` |
 | `bearing` | A second reading rendered as a compass point beside the value |
 | `scale` | Colours the reading by how large it is |
-| `daylight_meter` | A zone. Draws a slim bar under the reading that follows the sun there: filling to solar noon and emptying to sunset, then darkening from the right to solar midnight and clearing to sunrise |
+| `daylight_meter` | A zone. Draws a slim bar under the reading that follows the sun there: filling from the left to solar noon and emptying from the left to sunset, then darkening and clearing the same way through solar midnight to sunrise |
 
 A **threshold scale** colours a number. Bands are matched highest-first, and anything below every band takes `default_color`.
 
