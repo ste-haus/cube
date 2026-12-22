@@ -146,8 +146,8 @@ class Indicator(Reading):
 
     `bearing` renders a compass point beside the value, for readings that have a direction as
     well as a magnitude. `daylight_meter` names a zone, and draws a slim bar under the reading
-    tracing the sun over it: filling to solar noon and emptying to sunset, then darkening to solar
-    midnight and clearing to sunrise.
+    tracing the sun over it: filling from the left to solar noon and emptying from the left to
+    sunset, then darkening and clearing the same way through solar midnight to sunrise.
     """
 
     icon: str = ""
