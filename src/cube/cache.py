@@ -49,7 +49,13 @@ class DiskCache:
         return self.root / kind
 
     def touch(self, path: Path) -> None:
-        """Marks a file as just served, which is what keeps it from the sweep."""
+        """Marks a file as just served, which is what keeps it from the sweep.
+
+        A file from outside the cache is never swept, and may be mounted read-only, so it is left alone.
+        """
+
+        if self.root not in path.parents:
+            return
 
         # A file swept since it was found is simply fetched again the next time it is asked for.
         with contextlib.suppress(FileNotFoundError):
