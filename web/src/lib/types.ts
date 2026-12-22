@@ -396,6 +396,16 @@ export interface NetworkStop {
   latency_entity_id: string | null;
   inline: boolean;
   branches: NetworkStop[];
+  /** A sensor whose `branches` attribute lists more, drawn after `branches`. */
+  branches_entity_id: string | null;
+  /** Whether a branch a sensor listed is up, in place of an entity of its own. */
+  up?: boolean;
+}
+
+/** One branch, as a sensor's `branches` attribute lists it. */
+export interface ListedBranch {
+  name: string;
+  up: boolean;
 }
 
 export interface NetworkMap {

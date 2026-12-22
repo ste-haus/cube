@@ -1,4 +1,4 @@
-import type { Container, HistoryState, NetworkMap, NetworkStop } from "./types";
+import type { Container, HistoryState, ListedBranch, NetworkMap, NetworkStop } from "./types";
 
 /*
  * The network map is laid out the way a metro map is: one row per stop, down the page, and a
@@ -46,6 +46,41 @@ export interface MapLayout {
   rows: MapRow[];
   segments: MapSegment[];
   rails: number;
+}
+
+function isListedBranch(record: unknown): record is ListedBranch {
+  const { name, up } = (record ?? {}) as Partial<ListedBranch>;
+
+  return typeof name === "string" && name.trim() !== "" && typeof up === "boolean";
+}
+
+function listedStop({ name, up }: ListedBranch): NetworkStop {
+  return {
+    name,
+    up,
+    name_entity_id: null,
+    entity_id: null,
+    up_states: [],
+    latency_entity_id: null,
+    inline: false,
+    branches: [],
+    branches_entity_id: null,
+  };
+}
+
+/**
+ * The map with the branches Home Assistant lists added after each stop's own. `listOf` reads the
+ * list from an entity; anything in it that is not a branch is left out.
+ */
+export function withListedBranches(map: NetworkMap, listOf: (entityId: string) => unknown): NetworkMap {
+  function expand(stop: NetworkStop): NetworkStop {
+    const list = stop.branches_entity_id ? listOf(stop.branches_entity_id) : null;
+    const listed = Array.isArray(list) ? list.filter(isListedBranch).map(listedStop) : [];
+
+    return { ...stop, branches: [...stop.branches.map(expand), ...listed] };
+  }
+
+  return { upstream: map.upstream.map(expand), line: map.line.map(expand) };
 }
 
 const LINE_RAIL = 0;

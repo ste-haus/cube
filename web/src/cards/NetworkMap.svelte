@@ -1,6 +1,6 @@
 <script lang="ts">
   import { faceVisibility } from "../lib/cube.svelte";
-  import { END, INTERCHANGE, STOP, INLINE, TERMINUS, formatLatency, layoutMap, routeBetween, stopIsUp } from "../lib/network";
+  import { END, INTERCHANGE, STOP, INLINE, TERMINUS, formatLatency, layoutMap, routeBetween, stopIsUp, withListedBranches } from "../lib/network";
   import type { MapSegment, RouteStep } from "../lib/network";
   import { ha } from "../lib/state.svelte";
   import type { NetworkMap, NetworkStop } from "../lib/types";
@@ -35,6 +35,7 @@
   const PILL_OVERHANG = 0.14;
   const INLINE_DASH = "0.02 0.09";
   const LABELLED = "Network map";
+  const BRANCHES_ATTRIBUTE = "branches";
 
   /* How fast a spark travels, how many are out at once, and how long each rests between trips on
    * average. The rests are drawn as independent arrivals are, mostly short with now and then a
@@ -60,10 +61,14 @@
   let cardHeight = $state(0);
   const glowId = `network-spark-${Math.random().toString(36).slice(2)}`;
 
-  const layout = $derived(layoutMap(map));
+  const layout = $derived(
+    layoutMap(withListedBranches(map, (entityId) => ha.attribute(entityId, BRANCHES_ATTRIBUTE))),
+  );
   const terminusX = $derived(railX(layout.rails - 1) + TERMINUS_RUN);
   const width = $derived(terminusX + DOT_RADIUS + RAIL_INSET);
   const height = $derived(layout.rows.length * ROW);
+  /* Every rail as drawn: the same text for as long as no stop has come, gone or moved. */
+  const drawn = $derived(layout.segments.map(track).join(" "));
 
   function railX(rail: number): number {
     return RAIL_INSET + rail * RAIL_GAP;
@@ -74,7 +79,7 @@
   }
 
   function isUp(stop: NetworkStop): boolean | null {
-    return stopIsUp(ha.state(stop.entity_id), stop.up_states, stop.entity_id !== null);
+    return stop.up ?? stopIsUp(ha.state(stop.entity_id), stop.up_states, stop.entity_id !== null);
   }
 
   function colorOf(stop: NetworkStop): string {
@@ -198,9 +203,10 @@
     return { ...spark, length, x: point.x, y: point.y, opacity };
   }
 
-  /* Only while the face is looked at; a face turned away is still. */
+  /* Only while the face is looked at; a face turned away is still. The sparks start over when the
+   * rails move, so none is left travelling where a rail used to be. */
   $effect(() => {
-    if (!visibility.showing) {
+    if (!visibility.showing || !drawn) {
       return;
     }
 

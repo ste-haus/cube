@@ -1648,12 +1648,17 @@ class NetworkStop(BaseModel):
     latency_entity_id: str | None = Field(default=None, description="Milliseconds to the stop, shown at the right")
     inline: bool = Field(default=False, description="Drawn across the line rather than as a stop on it")
     branches: list["NetworkStop"] = Field(default_factory=list)
+    branches_entity_id: str | None = Field(
+        default=None,
+        description="A sensor whose `branches` attribute lists more, each one's `name` and whether it is `up`, drawn after `branches`",
+    )
 
     _no_switch = model_validator(mode="before")(_refuse_a_switch)
 
     @property
     def entities(self) -> list[str]:
-        named = [entity_id for entity_id in (self.name_entity_id, self.entity_id, self.latency_entity_id) if entity_id]
+        own = (self.name_entity_id, self.entity_id, self.latency_entity_id, self.branches_entity_id)
+        named = [entity_id for entity_id in own if entity_id]
 
         return named + [entity_id for branch in self.branches for entity_id in branch.entities]
 

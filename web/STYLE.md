@@ -152,7 +152,7 @@ A figure Home Assistant changes slides to its new value over `LEVEL_SLIDE_MS` ra
 
 ### Sparks travel the network
 
-While the network face is looked at, sparks travel its map from one stop at the end of a branch to another, by the rails between them: up to the station the two share and down the other side, never to or through a stop that is down, and never ending at a station. At most three are out at once, each resting between trips for a while drawn as independent arrivals are, mostly short with now and then a long one, so they never fall into a rhythm. They are drawn over the stations and stops, so one is seen passing through them.
+While the network face is looked at, sparks travel its map from one stop at the end of a branch to another, by the rails between them: up to the station the two share and down the other side, never to or through a stop that is down, and never ending at a station. At most three are out at once, each resting between trips for a while drawn as independent arrivals are, mostly short with now and then a long one, so they never fall into a rhythm. They are drawn over the stations and stops, so one is seen passing through them. When a branch comes or goes the whole map is redrawn at once to its new count, every row moving, so the rows do not wipe, and the sparks start over on the new rails.
 
 ### Leaving is quick
 
