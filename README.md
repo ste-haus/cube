@@ -78,7 +78,7 @@ Nothing about any particular home is compiled in. Two files describe an installa
 |---|---|
 | `.env` | Home Assistant URL and token, bind address, active profile |
 | `config.yaml` | entities, labels, colors, thresholds, floorplans, profiles |
-| `resources/` | floorplan drawings, and optional stylesheet overrides |
+| `resources/` | floorplan drawings, and optional stylesheet overrides and radar map |
 
 ```bash
 make init

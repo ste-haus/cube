@@ -44,7 +44,7 @@ class Hub:
             cache=cache,
             upstream=upstream,
             radar=RadarCache(cache, upstream, dashboard, client),
-            basemap=MapAssets(cache, upstream),
+            basemap=MapAssets(cache, upstream, settings.resources_path),
         )
 
     async def start(self) -> None:

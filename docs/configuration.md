@@ -52,11 +52,22 @@ A radar's rain, and the style, icons, and lettering of the map beneath it, are f
 | Directory | Holds |
 |---|---|
 | `radar/` | RainViewer's list of frames, and each frame's tiles |
-| `map/` | VersaTiles' style, sprite sheets, and glyphs |
+| `map/` | The map's style, and VersaTiles' sprite sheets and glyphs |
 
 A new frame's tiles round home are fetched as soon as RainViewer publishes it, so a panel turning to the radar finds them waiting. cube holds itself to 200 requests a minute to RainViewer, well inside what RainViewer allows an address and leaving room for anything else in the house that uses it, so an empty cache fills in about a minute, newest frame first. The map's own vector tiles are not kept; a panel fetches those straight from VersaTiles.
 
 Serving a file marks it as used. When cube starts, and every `CUBE_CACHE_SWEEP_INTERVAL_HOURS` after, anything nobody has asked for in longer than its retention is removed: `CUBE_RADAR_CACHE_RETENTION_DAYS` for the radar, `CUBE_CACHE_RETENTION_DAYS` for everything else. `python -m cube.cache sweep` does the same by hand.
+
+To draw a map of your own, or keep one VersaTiles has stopped serving, put it in `resources/map/`:
+
+```
+resources/map/
+├── style.json                          # a MapLibre style
+├── sprites/basics/sprites.json         # and sprites.png, sprites@2x.json, sprites@2x.png
+└── glyphs/noto_sans_regular/0-255.pbf
+```
+
+With a `style.json` there, cube draws that and never asks VersaTiles for its own. Sprites and glyphs sit at the paths they have under `https://tiles.versatiles.org/assets/`, which is how the style should name them, or by cube's own `/api/map/`; any you leave out are fetched from VersaTiles and cached as usual. The style is read when cube starts, and once a day after. The cache can be emptied without losing any of it.
 
 In a container, mount a volume at `/cache` so a restart does not begin cold. Without one the cache lives and dies with the container, which works, but fetches everything again after every upgrade.
 
