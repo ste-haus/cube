@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { averaged, bootedAt, BUSY, CAUTION, FULL, RESTING, loadOf, END, INTERCHANGE, STOP, INLINE, TERMINUS, WARNING, formatLatency, formatRuntime, formatSpan, formatStat, heartbeatSlices, layoutMap, listedContainers, routeBetween, tierOf, uptimeSlices } from "../network";
+import { averaged, bootedAt, BUSY, CAUTION, FULL, RESTING, loadOf, END, INTERCHANGE, STOP, INLINE, TERMINUS, WARNING, formatLatency, formatRuntime, formatSpan, formatStat, heartbeatSlices, layoutMap, listedContainers, routeBetween, tierOf, uptimeSlices, withListedBranches } from "../network";
 import type { Container, HistoryState, NetworkStop } from "../types";
 
 function stop(name: string, extra: Partial<NetworkStop> = {}): NetworkStop {
@@ -12,6 +12,7 @@ function stop(name: string, extra: Partial<NetworkStop> = {}): NetworkStop {
     latency_entity_id: null,
     inline: false,
     branches: [],
+    branches_entity_id: null,
     ...extra,
   };
 }
@@ -86,6 +87,66 @@ describe("an inline stop among a hub's branches", () => {
       ["b", TERMINUS, 1],
     ]);
     expect(layout.rows[1].span).toBe(3);
+  });
+});
+
+describe("withListedBranches", () => {
+  const SERVICES = "sensor.services";
+  const JOBS = "sensor.jobs";
+  const map = {
+    upstream: [],
+    line: [
+      stop("head"),
+      stop("server", {
+        branches: [stop("fixed"), stop("hub", { branches_entity_id: JOBS })],
+        branches_entity_id: SERVICES,
+      }),
+    ],
+  };
+  const layoutOf = (lists: Record<string, unknown>) =>
+    layoutMap(withListedBranches(map, (entityId) => lists[entityId] ?? null));
+  const names = (lists: Record<string, unknown>) => layoutOf(lists).rows.map((row) => row.stop.name);
+  const FIXED = ["head", "server", "fixed", "hub"];
+
+  it("adds them after the stop's own, as leaves up or down as listed", () => {
+    const { rows, rails } = layoutOf({ [SERVICES]: [{ name: "web", up: true }, { name: "mail", up: false }] });
+
+    expect(rows.map((row) => [row.stop.name, row.kind, row.rail])).toEqual([
+      ["head", STOP, 0],
+      ["server", INTERCHANGE, 0],
+      ["fixed", TERMINUS, 4],
+      ["hub", TERMINUS, 3],
+      ["web", TERMINUS, 2],
+      ["mail", TERMINUS, 1],
+    ]);
+    expect(rows.slice(-2).map((row) => row.stop.up)).toEqual([true, false]);
+    expect(rails).toBe(5);
+  });
+
+  it("adds them to a branch, which becomes a station while it has any", () => {
+    const { rows } = layoutOf({ [JOBS]: [{ name: "backup", up: true }] });
+
+    expect(rows.map((row) => row.stop.name)).toEqual([...FIXED, "backup"]);
+    expect(rows[FIXED.indexOf("hub")].kind).toBe(INTERCHANGE);
+    expect(layoutOf({}).rows[FIXED.indexOf("hub")].kind).toBe(TERMINUS);
+  });
+
+  it("keeps the stop's own when there is no list to read", () => {
+    for (const list of [undefined, null, [], "web", { name: "web", up: true }]) {
+      expect(names({ [SERVICES]: list })).toEqual(FIXED);
+    }
+  });
+
+  it("leaves out a record that is not a branch", () => {
+    const list = [null, "web", 3, {}, { name: "web" }, { up: true }, { name: "", up: true }, { name: 3, up: true }, { name: "web", up: "on" }];
+
+    expect(names({ [SERVICES]: [...list, { name: "mail", up: true }] })).toEqual([...FIXED, "mail"]);
+  });
+
+  it("leaves a map that names no list as it was", () => {
+    const plain = { upstream: [stop("cloud")], line: [stop("head"), stop("router", { branches: [stop("nas")] })] };
+
+    expect(withListedBranches(plain, () => [{ name: "web", up: true }])).toEqual(plain);
   });
 });
 

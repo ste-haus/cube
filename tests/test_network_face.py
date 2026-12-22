@@ -48,6 +48,8 @@ RACK_TOP = "sensor.rack_top_temperature"
 RACK_FAN = "sensor.rack_fan_speed"
 SESSIONS = "sensor.media_sessions"
 NTP_OFFSET = "sensor.ntp_offset"
+SERVICES = "sensor.services"
+JOBS = "sensor.jobs"
 
 
 def network_face(**options) -> dict:
@@ -74,7 +76,15 @@ def everything() -> Dashboard:
                     {
                         "name": "Router",
                         "entity_id": ROUTER,
-                        "branches": [{"name": "nas", "entity_id": NAS, "latency_entity_id": NAS_LATENCY}],
+                        "branches": [
+                            {
+                                "name": "nas",
+                                "entity_id": NAS,
+                                "latency_entity_id": NAS_LATENCY,
+                                "branches_entity_id": JOBS,
+                            }
+                        ],
+                        "branches_entity_id": SERVICES,
                     },
                 ],
             },
@@ -123,6 +133,8 @@ READ = {
     RACK_FAN,
     SESSIONS,
     NTP_OFFSET,
+    SERVICES,
+    JOBS,
 }
 
 
@@ -168,6 +180,13 @@ def test_the_defaults_are_as_documented():
     assert options["containers"][0]["show_jobs"] is False
     assert options["stats"]["size"] == DEFAULT_STATS_SIZE
     assert options["bus"]["size"] == DEFAULT_STATS_SIZE
+
+
+def test_a_stop_lists_no_branches_from_home_assistant_unless_told_to():
+    demarc, router = options_of(everything())["map"]["line"]
+
+    assert demarc["branches_entity_id"] is None
+    assert router["branches_entity_id"] == SERVICES
 
 
 def test_a_containers_card_is_small_or_regular():
@@ -293,6 +312,7 @@ def test_a_critical_switch_needs_an_entity_and_a_label():
     [
         {"line": [{"name": "dns", "entity_id": DNS_BLOCKING, "switch": critical(DNS_BLOCKING)}]},
         {"line": [{"name": "Router", "branches": [{"name": "dns", "switch": critical(DNS_BLOCKING)}]}]},
+        {"line": [{"name": "Router", "branches_entity_id": SERVICES, "switch": critical(DNS_BLOCKING)}]},
         {"line": [{"name": "Router"}], "switch": critical(DNS_BLOCKING)},
     ],
 )
