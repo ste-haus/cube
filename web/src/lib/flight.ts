@@ -2,33 +2,31 @@ import { strftime } from "./format";
 import type { Labels } from "./types";
 
 /*
- * The tracked flight, as the guest face's travel section shows it: where it is in its life, from
- * the `stage` of the sensor that says one is tracked, and its details, from the attributes of the
- * sensor that tracks it. The words are a traveller's rather than the tracking's, so a flight whose
- * position has been lost is still in the air.
+ * The tracked flight, as the guest face's travel section shows it: how it is doing, from the `stage`
+ * of the sensor that says one is tracked, and its details, from the attributes of the sensor that
+ * tracks it. It is only ever a departure that has not left: the tracker learns which way a flight is
+ * going from its first match, so before that there is nothing to show either.
  */
 
 export const STAGE_ATTRIBUTE = "stage";
 
-/** The flight on the calendar is not one the flight database knows, so there is nothing to tell a guest. */
-const STAGE_UNMATCHED = "unmatched";
-const STAGE_UPCOMING = "upcoming";
-const STAGE_DELAYED = "delayed";
 const STAGE_CANCELLED = "cancelled";
-const STAGES_GONE = new Set(["departed", "assumed_departed"]);
 
 const MODE_DEPARTURE = "departure";
-const MODE_ARRIVAL = "arrival";
+const LEG_DEPARTURE = "departure";
+const LEG_ARRIVAL = "arrival";
+
+/** Reported gone, which the sensor can say while its stage is still `takeoff`. */
+const STATUSES_GONE = new Set(["departed", "assumed_departed"]);
 
 const TIME_FORMAT = "%H:%M";
 const MS_PER_MINUTE = 60_000;
 const ROUTE_ARROW = " → ";
 const MINUTES_PLACEHOLDER = "{minutes}";
 
-/** `waiting` is a hollow dot: nothing is known of the flight yet but the calendar's word. */
-export type FlightTone = "waiting" | "good" | "late" | "cancelled";
+export type FlightTone = "good" | "late" | "cancelled";
 
-/** `ping` is a flight being watched, `pulse` one taking off or landing now. */
+/** `ping` is a flight being watched, `pulse` one taking off now. */
 export type FlightMotion = "ping" | "pulse" | null;
 
 export interface FlightStatus {
@@ -43,7 +41,7 @@ export interface FlightRow {
 }
 
 export interface Flight {
-  status: FlightStatus | null;
+  status: FlightStatus;
   rows: FlightRow[];
 }
 
@@ -55,19 +53,12 @@ interface Look {
   motion: FlightMotion;
 }
 
+/** The stages of a departure that has not left; any other is not shown. */
 const LOOKS: Record<string, Look> = {
-  [STAGE_UPCOMING]: { label: "flight_scheduled", tone: "waiting", motion: null },
   confirmed: { label: "flight_on_time", tone: "good", motion: "ping" },
-  [STAGE_DELAYED]: { label: "flight_delayed", tone: "late", motion: null },
+  delayed: { label: "flight_delayed", tone: "late", motion: null },
   takeoff: { label: "flight_taking_off", tone: "good", motion: "pulse" },
   not_departed: { label: "flight_awaiting_departure", tone: "late", motion: null },
-  tracking: { label: "flight_in_the_air", tone: "good", motion: null },
-  position_lost: { label: "flight_in_the_air", tone: "good", motion: null },
-  landing: { label: "flight_landing", tone: "good", motion: "pulse" },
-  landed: { label: "flight_landed", tone: "good", motion: null },
-  assumed_landed: { label: "flight_landed", tone: "good", motion: null },
-  departed: { label: "flight_departed", tone: "good", motion: null },
-  assumed_departed: { label: "flight_departed", tone: "good", motion: null },
   [STAGE_CANCELLED]: { label: "flight_cancelled", tone: "cancelled", motion: null },
 };
 
@@ -103,33 +94,29 @@ function clock(at: Date | null): string {
   return at ? strftime(at, TIME_FORMAT) : "";
 }
 
-function statusOf(stage: string, attribute: Attribute, labels: Labels): FlightStatus | null {
-  const look = LOOKS[stage];
-  if (!look) {
-    return null;
-  }
-
-  const late = delayOf(attribute, MODE_DEPARTURE) || delayOf(attribute, MODE_ARRIVAL);
+function statusOf(look: Look, attribute: Attribute, labels: Labels): FlightStatus {
+  const late = delayOf(attribute, LEG_DEPARTURE) || delayOf(attribute, LEG_ARRIVAL);
   const label = labels[look.label].replace(MINUTES_PLACEHOLDER, String(late));
 
   return { label, tone: look.tone, motion: look.motion };
 }
 
 /**
- * The flight to show, or null when there is none, or none worth showing a guest. A row with nothing
- * to say is left out, and a cancelled flight keeps only what it was. The gate is for whoever is
- * leaving, until they have, and the claim for whoever is being picked up.
+ * The flight to show, or null when there is none, it is a pickup, or it has left. A row with nothing
+ * to say is left out, and a cancelled flight keeps only what it was.
  */
 export function flightOf(tracked: boolean, stage: unknown, attribute: Attribute, labels: Labels): Flight | null {
   const at = text(stage);
+  const look = LOOKS[at];
   const number = text(attribute("flight"));
-  if (!tracked || at === STAGE_UNMATCHED || number === "") {
+  const leaving = attribute("mode") === MODE_DEPARTURE && !STATUSES_GONE.has(text(attribute("status")));
+
+  if (!tracked || !look || !leaving || number === "") {
     return null;
   }
 
   const origin = text(attribute("departure_iata"));
   const destination = text(attribute("arrival_iata"));
-  const mode = attribute("mode");
 
   const rows: FlightRow[] = [
     { label: labels.flight_number, value: [text(attribute("airline")), number].filter(Boolean).join(" ") },
@@ -137,17 +124,12 @@ export function flightOf(tracked: boolean, stage: unknown, attribute: Attribute,
   ];
 
   if (at !== STAGE_CANCELLED) {
-    const departs = at === STAGE_UPCOMING ? moment(attribute("calendar_start")) : legTime(attribute, MODE_DEPARTURE);
-    const gate = mode === MODE_DEPARTURE && !STAGES_GONE.has(at) ? text(attribute("departure_gate")) : "";
-    const claim = mode === MODE_ARRIVAL ? text(attribute("arrival_baggage")) : "";
-
     rows.push(
-      { label: labels.flight_departs, value: clock(departs) },
-      { label: labels.flight_gate, value: gate },
-      { label: labels.flight_lands, value: clock(legTime(attribute, MODE_ARRIVAL)) },
-      { label: labels.flight_claim, value: claim },
+      { label: labels.flight_departs, value: clock(legTime(attribute, LEG_DEPARTURE)) },
+      { label: labels.flight_gate, value: text(attribute("departure_gate")) },
+      { label: labels.flight_lands, value: clock(legTime(attribute, LEG_ARRIVAL)) },
     );
   }
 
-  return { status: statusOf(at, attribute, labels), rows: rows.filter((row) => row.value !== "") };
+  return { status: statusOf(look, attribute, labels), rows: rows.filter((row) => row.value !== "") };
 }

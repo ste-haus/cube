@@ -653,16 +653,10 @@ class Labels(BaseModel):
     flight_departs: str = Field(default="Departs", description="The guest face's flight: when it leaves")
     flight_gate: str = Field(default="Gate", description="The guest face's flight: the gate it leaves from")
     flight_lands: str = Field(default="Lands", description="The guest face's flight: when it lands")
-    flight_claim: str = Field(default="Claim", description="The guest face's flight: the baggage claim")
-    flight_scheduled: str = Field(default="Scheduled", description="The guest face's flight: a flight known only from the calendar")
     flight_on_time: str = Field(default="On time", description="The guest face's flight: no delay reported")
     flight_delayed: str = Field(default="Delayed {minutes} min", description="The guest face's flight: running late; `{minutes}` is replaced with how late")
     flight_taking_off: str = Field(default="Taking off", description="The guest face's flight: about its departure time")
     flight_awaiting_departure: str = Field(default="Awaiting departure", description="The guest face's flight: past its departure time, not reported gone")
-    flight_in_the_air: str = Field(default="In the air", description="The guest face's flight: on its way")
-    flight_landing: str = Field(default="Landing", description="The guest face's flight: about to land")
-    flight_landed: str = Field(default="Landed", description="The guest face's flight: down")
-    flight_departed: str = Field(default="Departed", description="The guest face's flight: a departure that has left")
     flight_cancelled: str = Field(default="Cancelled", description="The guest face's flight: not flying")
     alarm: str = Field(default="Alarm Clock", description="The guest face's alarm card")
     light_colour: str = Field(default="Colour", description="The label of the wheel in a light's colour window")
@@ -1303,10 +1297,11 @@ class Alarm(BaseModel):
 
 
 class GuestTravel(BaseModel):
-    """The flight being tracked, shown only while one is.
+    """A guest's flight out, shown in the network's place until it has left.
 
-    `visible_when` is on while there is a flight to show, and its `stage` attribute says where the
-    flight is in its life; `entity_id` holds the flight's details in its attributes.
+    `visible_when` is on while a flight is tracked, and its `stage` attribute says how the flight is
+    doing; `entity_id` holds the flight's details in its attributes, `mode` among them, which says
+    whether it is a departure.
     """
 
     visible_when: str

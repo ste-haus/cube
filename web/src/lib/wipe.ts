@@ -102,7 +102,7 @@ export function wipeFromStart(_node: HTMLElement, { duration = WIPE_MS, delay = 
 
 // Half the wipe each way when one view replaces another in the same place
 const VIEW_SHARE = 0.5;
-const VIEW_WIPE_MS = WIPE_MS * VIEW_SHARE;
+export const VIEW_WIPE_MS = WIPE_MS * VIEW_SHARE;
 
 /**
  * One view written in over the room another has just left, as a switch gives way to its

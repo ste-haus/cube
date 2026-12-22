@@ -349,7 +349,7 @@
   --toggle-size: 0.85rem;
   --guest-toggle-size: 1.4rem;
   --guest-detail-size: 1.8rem;
-  /* The flight's status dot: green while all is well, the colour a landed flight has elsewhere, and
+  /* The flight's status dot: green while all is well, and
    * the ring its ping throws, one every `--flight-ping`. */
   --flight-good: #43a047;
   --flight-dot-size: 0.55em;
@@ -620,6 +620,49 @@ body {
   --toggle-size: var(--guest-toggle-size);
   justify-content: center;
   gap: var(--rail-gap);
+}
+
+/* The network and the flight that stands in for it share one cell, the network's room held while it
+ * is away. One is struck out left to right before the other is written in the same way. */
+.guest-face__swap {
+  display: grid;
+  min-height: 0;
+}
+
+.guest-face__swap > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.guest-face__network--away {
+  visibility: hidden;
+  animation: guest-strike-out var(--view-wipe) linear;
+}
+
+.guest-face__network--back {
+  animation: guest-write-in var(--view-wipe) linear var(--view-wipe) backwards;
+}
+
+@keyframes guest-strike-out {
+  from {
+    visibility: visible;
+    clip-path: inset(0);
+  }
+
+  to {
+    visibility: visible;
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@keyframes guest-write-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
 }
 
 /* The guest face's label and value rows: the labels right against their values, and the pair centred

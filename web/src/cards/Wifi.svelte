@@ -61,7 +61,6 @@
     flex-direction: column;
     align-items: center;
     min-height: 0;
-    container-type: inline-size;
   }
 
   .wifi .panel-title {
@@ -69,11 +68,9 @@
   }
 
   /* Square, as large as the column allows up to its size, and dimmed so it does not light up the
-   * room. It is what gives up height when a flight over it fills the column. */
+   * room. */
   .wifi__code {
-    flex: 0 1 auto;
-    min-height: 0;
-    height: min(var(--wifi-code-size), 100cqw);
+    width: min(100%, var(--wifi-code-size));
     aspect-ratio: 1;
     opacity: var(--wifi-code-opacity);
   }

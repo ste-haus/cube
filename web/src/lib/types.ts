@@ -318,13 +318,13 @@ export interface Alarm {
   minute_step: number;
 }
 
-/** The tracked flight: `visible_when` is on while there is one, with its `stage`; `entity_id` has its details. */
+/** A flight out: `visible_when` is on while one is tracked, with its `stage`; `entity_id` has its details. */
 export interface GuestTravel {
   visible_when: string;
   entity_id: string;
 }
 
-/** A guest room's face: a tracked flight, the network, the room's controls, and the alarm, each optional. */
+/** A guest room's face: a flight out, the network, the room's controls, and the alarm, each optional. */
 export interface GuestFaceOptions {
   travel: GuestTravel | null;
   wifi: Wifi | null;
@@ -611,16 +611,10 @@ export interface Labels {
   flight_departs: string;
   flight_gate: string;
   flight_lands: string;
-  flight_claim: string;
-  flight_scheduled: string;
   flight_on_time: string;
   flight_delayed: string;
   flight_taking_off: string;
   flight_awaiting_departure: string;
-  flight_in_the_air: string;
-  flight_landing: string;
-  flight_landed: string;
-  flight_departed: string;
   flight_cancelled: string;
   alarm: string;
   light_colour: string;

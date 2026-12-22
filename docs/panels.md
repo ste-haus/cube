@@ -178,7 +178,7 @@ A frame is loaded only while its face is being looked at and unloaded when the c
 
 A guest room's front: what a guest needs, and none of the household's notices, calendars, or floorplan. It is laid out on the dashboard's grid, so the header, the clock, and the weather sit exactly where they do on the dashboard, and a guest moving between rooms finds them in the same place.
 
-- **Left:** the clock, then a flight while one is being tracked, then the network, centred in the column: its name and password written out, and under them a code a phone's camera scans to join. The alarm clock is under the code. The code is drawn by a page you name in `qr_url`, framed and asked for at the size it is shown at. Both come from the entities, so changing the password in Home Assistant changes every panel with the next state update.
+- **Left:** the clock, then the network, centred in the column: its name and password written out, and under them a code a phone's camera scans to join. The alarm clock is under the code. The code is drawn by a page you name in `qr_url`, framed and asked for at the size it is shown at. Both come from the entities, so changing the password in Home Assistant changes every panel with the next state update. A [flight out](#the-guest-faces-flight) takes the network's place until it has left.
 - **Middle:** the room. Its light, large, then a bar for each cover or further light, filled in grey as far as it is open or bright, with the fill's leading edge in the primary colour, then chips for anything that only switches.
 - **Right:** the weather now and the forecast in words, as on the dashboard, then today's temperature range and the forecast.
 
@@ -238,31 +238,26 @@ Everything a guest face draws is added to the allowlists, so there is nothing to
 
 #### The guest face's flight
 
-The section is there only while `visible_when` is `on`, and wipes in and out over the network. On a panel without the height for all of it, the network's code gets smaller to make room. Its status comes first, a dot and a word or two from that sensor's `stage`:
+A guest's flight out takes the network's place, wiping in as the network wipes out, and gives it back once the flight has left. The network's room is held meanwhile, so the alarm stays put.
+
+It shows while `visible_when` is `on`, `entity_id`'s `mode` is `departure`, its `status` is not `departed` or `assumed_departed`, and the `stage` of `visible_when` is one of these. Anything else, a pickup among them, leaves the network up.
 
 | `stage` | Status | Dot |
 |---|---|---|
-| `upcoming` | Scheduled | grey, hollow |
 | `confirmed` | On time | green, with a ring pinging out of it |
 | `delayed` | Delayed 25 min | primary |
 | `takeoff` | Taking off | green, pulsing |
 | `not_departed` | Awaiting departure | primary |
-| `tracking`, `position_lost` | In the air | green |
-| `landing` | Landing | green, pulsing |
-| `landed`, `assumed_landed` | Landed | green |
-| `departed`, `assumed_departed` | Departed | green |
 | `cancelled` | Cancelled | the master warning's red |
-| `unmatched` | the section is hidden | |
 
-Any other stage shows the flight with no status. Under it are the flight's details, from `entity_id`'s attributes, each left out while there is nothing to say:
+Under the status are the flight's details, from `entity_id`'s attributes, each left out while there is nothing to say:
 
 | Row | From |
 |---|---|
 | Flight | `airline` and `flight` |
 | Route | `departure_iata` and `arrival_iata` |
-| Departs, Lands | `departure_` and `arrival_` `actual`, else `estimated`, else `scheduled` plus `delay` minutes, in the panel's time zone; while `upcoming`, only `calendar_start`, as the departure |
-| Gate | `departure_gate`, while `mode` is `departure` and it has not left |
-| Claim | `arrival_baggage`, while `mode` is `arrival` |
+| Departs, Lands | `departure_` and `arrival_` `actual`, else `estimated`, else `scheduled` plus `delay` minutes, in the panel's time zone |
+| Gate | `departure_gate` |
 
 A cancelled flight keeps only its number and route. The words are all under [`labels`](configuration.md#labels), and the heading is `labels.travel`.
 

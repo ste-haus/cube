@@ -577,16 +577,10 @@ labels:
   flight_departs: Departs
   flight_gate: Gate
   flight_lands: Lands
-  flight_claim: Claim
-  flight_scheduled: Scheduled
   flight_on_time: On time
   flight_delayed: "Delayed {minutes} min"
   flight_taking_off: Taking off
   flight_awaiting_departure: Awaiting departure
-  flight_in_the_air: In the air
-  flight_landing: Landing
-  flight_landed: Landed
-  flight_departed: Departed
   flight_cancelled: Cancelled
   alarm: Alarm Clock
   light_colour: Colour
