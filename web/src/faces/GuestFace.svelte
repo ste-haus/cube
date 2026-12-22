@@ -8,6 +8,7 @@
   import TemperatureRange from "../cards/TemperatureRange.svelte";
   import Toggles from "../cards/Toggles.svelte";
   import Transcript from "../cards/Transcript.svelte";
+  import Travel from "../cards/Travel.svelte";
   import Visualizer from "../cards/Visualizer.svelte";
   import Weather from "../cards/Weather.svelte";
   import WeatherExtremes from "../cards/WeatherExtremes.svelte";
@@ -15,13 +16,15 @@
   import Wifi from "../cards/Wifi.svelte";
   import { faceVisibility } from "../lib/cube.svelte";
   import { forecast } from "../lib/forecast.svelte";
+  import { DEFAULT_CRITICAL_COLOUR } from "../lib/incidents";
   import type { DashboardConfig, GuestFaceOptions } from "../lib/types";
 
   /*
    * A guest room's front: what a guest needs and nothing of the household's.
    *
    * It is laid out on the dashboard's grid, so the header, the clock, and the weather are where
-   * they are on the dashboard. The left is the clock, how to join the network, and the alarm; the
+   * they are on the dashboard. The left is the clock, a flight while one is tracked, how to join
+   * the network, and the alarm; the
    * middle is the room, its light large and its bars and chips under it; the right is the weather
    * and its forecast in words, today's range, and the forecast. A guest face shows no notices,
    * agenda, or floorplan: those are the household's.
@@ -53,6 +56,9 @@
 
   <div class="dashboard__left">
     <Clock clock={config.clock} />
+    {#if options.travel}
+      <Travel travel={options.travel} labels={config.labels} cancelledColour={config.mcw?.warning_color ?? DEFAULT_CRITICAL_COLOUR} />
+    {/if}
     {#if options.wifi}
       <Wifi wifi={options.wifi} labels={config.labels} />
     {/if}

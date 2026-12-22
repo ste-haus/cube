@@ -1004,6 +1004,8 @@ GUEST_FAN = "switch.guest_fan"
 ALARM_SWITCH = "input_boolean.guest_alarm"
 ALARM_TIME = "input_datetime.guest_alarm"
 WIFI_SSID = "sensor.guest_ssid"
+FLIGHT_NOTICE = "sensor.flight_notice"
+FLIGHT_TRACKING = "sensor.flight_tracking"
 WIFI_PASSWORD = "input_text.guest_password"
 SEASON = "input_boolean.season"
 
@@ -1030,6 +1032,16 @@ def test_everything_a_guest_face_draws_is_subscribed():
     allowed = guest_room().allowed_entities
 
     assert {GUEST_LIGHT, GUEST_BLINDS, GUEST_FAN, SEASON, ALARM_SWITCH, ALARM_TIME, WIFI_SSID, WIFI_PASSWORD} <= allowed
+
+
+def test_a_guest_faces_flight_is_subscribed_and_only_shown():
+    dashboard = Dashboard.model_validate(
+        guest_face(travel={"visible_when": FLIGHT_NOTICE, "entity_id": FLIGHT_TRACKING})
+    )
+
+    assert {FLIGHT_NOTICE, FLIGHT_TRACKING} <= dashboard.allowed_entities
+    assert not dashboard.may_toggle(FLIGHT_NOTICE)
+    assert not dashboard.may_set(FLIGHT_TRACKING)
 
 
 def test_a_guest_face_switches_its_controls_and_nothing_it_only_shows():

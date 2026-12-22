@@ -147,6 +147,11 @@ profiles:
         content: guest
         label_strip: false
         options:
+          # A tracked flight, over the network while `visible_when` is on. That sensor's `stage` says
+          # how the flight is doing, and `entity_id` holds its details as attributes.
+          travel:
+            visible_when: sensor.example_flight_notice
+            entity_id: sensor.example_flight
           wifi:
             ssid_entity_id: sensor.example_guest_ssid
             password_entity_id: input_text.example_guest_password
@@ -242,10 +247,27 @@ labels:
   sunrise: Sunrise
   sunset: Sunset
   now: Now
-  # The guest face's network and alarm cards.
+  # The guest face's network, flight and alarm cards; the flight's heading is `travel`.
   wifi: Guest WiFi
   wifi_network: SSID
   wifi_password: Password
+  flight_status: Status
+  flight_number: Flight
+  flight_route: Route
+  flight_departs: Departs
+  flight_gate: Gate
+  flight_lands: Lands
+  flight_claim: Claim
+  flight_scheduled: Scheduled
+  flight_on_time: On time
+  flight_delayed: "Delayed {minutes} min"
+  flight_taking_off: Taking off
+  flight_awaiting_departure: Awaiting departure
+  flight_in_the_air: In the air
+  flight_landing: Landing
+  flight_landed: Landed
+  flight_departed: Departed
+  flight_cancelled: Cancelled
   alarm: Alarm Clock
   light_colour: Colour
   light_brightness: Brightness

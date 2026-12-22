@@ -647,13 +647,30 @@ class Labels(BaseModel):
     wifi: str = Field(default="Guest WiFi", description="The guest face's network card")
     wifi_network: str = Field(default="SSID", description="What the network's name is labelled")
     wifi_password: str = Field(default="Password", description="What the network's password is labelled")
+    flight_status: str = Field(default="Status", description="The guest face's flight: how the flight is doing")
+    flight_number: str = Field(default="Flight", description="The guest face's flight: its airline and number")
+    flight_route: str = Field(default="Route", description="The guest face's flight: where it leaves from and lands")
+    flight_departs: str = Field(default="Departs", description="The guest face's flight: when it leaves")
+    flight_gate: str = Field(default="Gate", description="The guest face's flight: the gate it leaves from")
+    flight_lands: str = Field(default="Lands", description="The guest face's flight: when it lands")
+    flight_claim: str = Field(default="Claim", description="The guest face's flight: the baggage claim")
+    flight_scheduled: str = Field(default="Scheduled", description="The guest face's flight: a flight known only from the calendar")
+    flight_on_time: str = Field(default="On time", description="The guest face's flight: no delay reported")
+    flight_delayed: str = Field(default="Delayed {minutes} min", description="The guest face's flight: running late; `{minutes}` is replaced with how late")
+    flight_taking_off: str = Field(default="Taking off", description="The guest face's flight: about its departure time")
+    flight_awaiting_departure: str = Field(default="Awaiting departure", description="The guest face's flight: past its departure time, not reported gone")
+    flight_in_the_air: str = Field(default="In the air", description="The guest face's flight: on its way")
+    flight_landing: str = Field(default="Landing", description="The guest face's flight: about to land")
+    flight_landed: str = Field(default="Landed", description="The guest face's flight: down")
+    flight_departed: str = Field(default="Departed", description="The guest face's flight: a departure that has left")
+    flight_cancelled: str = Field(default="Cancelled", description="The guest face's flight: not flying")
     alarm: str = Field(default="Alarm Clock", description="The guest face's alarm card")
     light_colour: str = Field(default="Colour", description="The label of the wheel in a light's colour window")
     light_brightness: str = Field(default="Brightness", description="The brightness bar in a light's colour window")
     master_warning: str = "Master Warning"
     master_caution: str = "Master Caution"
     alert_cleared: str = Field(default="ACK", description="Tag on an alert that has been cleared")
-    travel: str = Field(default="Travel", description="The departure face's travel time card")
+    travel: str = Field(default="Travel", description="The departure face's travel time card, and the guest face's flight")
     forecast: str = Field(default="Forecast", description="The departure face's forecast heading")
     travel_idle: str = Field(default="No trips", description="What the travel time card says with no route under way")
     travel_more: str = Field(default="More trips", description="What the travel card's chevron is called")
@@ -1285,9 +1302,21 @@ class Alarm(BaseModel):
     )
 
 
-class GuestFaceOptions(FaceOptions):
-    """What a guest room's panel needs: the network, the room, the time, and when to wake."""
+class GuestTravel(BaseModel):
+    """The flight being tracked, shown only while one is.
 
+    `visible_when` is on while there is a flight to show, and its `stage` attribute says where the
+    flight is in its life; `entity_id` holds the flight's details in its attributes.
+    """
+
+    visible_when: str
+    entity_id: str
+
+
+class GuestFaceOptions(FaceOptions):
+    """What a guest room's panel needs: their flight, the network, the room, the time, and when to wake."""
+
+    travel: GuestTravel | None = None
     wifi: Wifi | None = None
     light: Light | None = None
     sliders: list[Slider] = Field(default_factory=list)
@@ -1297,6 +1326,9 @@ class GuestFaceOptions(FaceOptions):
     @property
     def entities(self) -> list[str]:
         entities = [*self.controls]
+
+        if self.travel:
+            entities += [self.travel.visible_when, self.travel.entity_id]
 
         if self.wifi:
             entities += [self.wifi.ssid_entity_id, self.wifi.password_entity_id]

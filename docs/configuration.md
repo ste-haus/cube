@@ -559,7 +559,7 @@ light:
 
 ### labels
 
-Section headings, the horizon's two captions, where the hourly forecast starts, the guest face's network and alarm cards, the departure face's travel card and incident banner, the two master lights, and the tag on a cleared alert, in case yours should not read as they do here.
+Section headings, the horizon's two captions, where the hourly forecast starts, the guest face's network, flight and alarm cards, the departure face's travel card and incident banner, the two master lights, and the tag on a cleared alert, in case yours should not read as they do here.
 
 ```yaml
 labels:
@@ -571,6 +571,23 @@ labels:
   wifi: Guest WiFi
   wifi_network: SSID
   wifi_password: Password
+  flight_status: Status
+  flight_number: Flight
+  flight_route: Route
+  flight_departs: Departs
+  flight_gate: Gate
+  flight_lands: Lands
+  flight_claim: Claim
+  flight_scheduled: Scheduled
+  flight_on_time: On time
+  flight_delayed: "Delayed {minutes} min"
+  flight_taking_off: Taking off
+  flight_awaiting_departure: Awaiting departure
+  flight_in_the_air: In the air
+  flight_landing: Landing
+  flight_landed: Landed
+  flight_departed: Departed
+  flight_cancelled: Cancelled
   alarm: Alarm Clock
   light_colour: Colour
   light_brightness: Brightness
