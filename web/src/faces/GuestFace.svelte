@@ -8,14 +8,19 @@
   import TemperatureRange from "../cards/TemperatureRange.svelte";
   import Toggles from "../cards/Toggles.svelte";
   import Transcript from "../cards/Transcript.svelte";
+  import Travel from "../cards/Travel.svelte";
   import Visualizer from "../cards/Visualizer.svelte";
   import Weather from "../cards/Weather.svelte";
   import WeatherExtremes from "../cards/WeatherExtremes.svelte";
   import WeatherSummary from "../cards/WeatherSummary.svelte";
   import Wifi from "../cards/Wifi.svelte";
   import { faceVisibility } from "../lib/cube.svelte";
+  import { flightOf, STAGE_ATTRIBUTE, type Flight } from "../lib/flight";
   import { forecast } from "../lib/forecast.svelte";
+  import { DEFAULT_CRITICAL_COLOUR } from "../lib/incidents";
+  import { ha } from "../lib/state.svelte";
   import type { DashboardConfig, GuestFaceOptions } from "../lib/types";
+  import { strikeOut, VIEW_WIPE_MS, writeIn } from "../lib/wipe";
 
   /*
    * A guest room's front: what a guest needs and nothing of the household's.
@@ -26,6 +31,9 @@
    * and its forecast in words, today's range, and the forecast. A guest face shows no notices,
    * agenda, or floorplan: those are the household's.
    *
+   * A guest's flight out takes the network's place until it has left. The network stays where it is,
+   * unseen, so it keeps its room and the alarm under it does not move.
+   *
    * The announcement and its overlay are here as on the dashboard, since this is the face a guest
    * is looking at when the house speaks.
    */
@@ -33,6 +41,31 @@
   let { config, options }: { config: DashboardConfig; options: GuestFaceOptions } = $props();
 
   const visibility = faceVisibility();
+
+  const flight = $derived.by(() => {
+    const travel = options.travel;
+    if (!travel) {
+      return null;
+    }
+
+    return flightOf(
+      ha.isOn(travel.visible_when),
+      ha.attribute(travel.visible_when, STAGE_ATTRIBUTE),
+      (name) => ha.attribute(travel.entity_id, name),
+      config.labels,
+    );
+  });
+
+  /* The flight last shown, kept so it wipes away with its words on it. */
+  let last = $state<Flight | null>(null);
+
+  $effect(() => {
+    if (flight) {
+      last = flight;
+    }
+  });
+
+  const shown = $derived(flight ?? last);
 
   /* The forecast is fetched per panel, so only while this face is being looked at. */
   $effect(() => {
@@ -53,8 +86,28 @@
 
   <div class="dashboard__left">
     <Clock clock={config.clock} />
-    {#if options.wifi}
-      <Wifi wifi={options.wifi} labels={config.labels} />
+    {#if options.wifi || options.travel}
+      <div class="guest-face__swap" style:--view-wipe="{VIEW_WIPE_MS}ms">
+        {#if options.wifi}
+          <div
+            class="guest-face__network"
+            class:guest-face__network--away={flight !== null}
+            class:guest-face__network--back={flight === null && last !== null}
+            aria-hidden={flight !== null}
+          >
+            <Wifi wifi={options.wifi} labels={config.labels} />
+          </div>
+        {/if}
+        {#if flight && shown}
+          <div in:writeIn out:strikeOut>
+            <Travel
+              flight={shown}
+              labels={config.labels}
+              cancelledColour={config.mcw?.warning_color ?? DEFAULT_CRITICAL_COLOUR}
+            />
+          </div>
+        {/if}
+      </div>
     {/if}
     {#if options.alarm}
       <AlarmClock alarm={options.alarm} labels={config.labels} />

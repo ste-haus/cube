@@ -36,7 +36,7 @@
   <section class="wifi">
     <h2 class="panel-title">{labels.wifi}</h2>
 
-    <dl class="wifi__details">
+    <dl class="guest-details">
       <dt>{labels.wifi_network}</dt>
       <dd>{ssid}</dd>
       {#if password !== null && !open}
@@ -65,29 +65,6 @@
 
   .wifi .panel-title {
     align-self: stretch;
-  }
-
-  /* The labels right against their values, and the pair centred in the column. */
-  .wifi__details {
-    display: grid;
-    grid-template-columns: auto auto;
-    column-gap: 0.4em;
-    row-gap: 0.5em;
-    /* As far from the code below as from the heading's rule above. */
-    margin: 0 0 var(--title-gap) 0;
-    font-size: var(--wifi-detail-size);
-  }
-
-  .wifi__details dt {
-    color: var(--color-muted);
-    text-align: right;
-  }
-
-  .wifi__details dd {
-    margin: 0;
-    color: var(--color-foreground);
-    text-align: left;
-    overflow-wrap: anywhere;
   }
 
   /* Square, as large as the column allows up to its size, and dimmed so it does not light up the

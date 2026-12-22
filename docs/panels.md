@@ -178,7 +178,7 @@ A frame is loaded only while its face is being looked at and unloaded when the c
 
 A guest room's front: what a guest needs, and none of the household's notices, calendars, or floorplan. It is laid out on the dashboard's grid, so the header, the clock, and the weather sit exactly where they do on the dashboard, and a guest moving between rooms finds them in the same place.
 
-- **Left:** the clock, then the network, centred in the column: its name and password written out, and under them a code a phone's camera scans to join. The alarm clock is under the code. The code is drawn by a page you name in `qr_url`, framed and asked for at the size it is shown at. Both come from the entities, so changing the password in Home Assistant changes every panel with the next state update.
+- **Left:** the clock, then the network, centred in the column: its name and password written out, and under them a code a phone's camera scans to join. The alarm clock is under the code. The code is drawn by a page you name in `qr_url`, framed and asked for at the size it is shown at. Both come from the entities, so changing the password in Home Assistant changes every panel with the next state update. A [flight out](#the-guest-faces-flight) takes the network's place until it has left.
 - **Middle:** the room. Its light, large, then a bar for each cover or further light, filled in grey as far as it is open or bright, with the fill's leading edge in the primary colour, then chips for anything that only switches.
 - **Right:** the weather now and the forecast in words, as on the dashboard, then today's temperature range and the forecast.
 
@@ -191,6 +191,9 @@ gb:
       content: guest
       label_strip: false
       options:
+        travel:
+          visible_when: sensor.flight_notice
+          entity_id: sensor.flight_tracking
         wifi:
           ssid_entity_id: sensor.guest_wifi_ssid
           password_entity_id: input_text.guest_wifi_password
@@ -216,6 +219,7 @@ Every option is optional, and a card with nothing to draw is left out.
 
 | Option | Holds |
 |---|---|
+| `travel` | `visible_when`, a sensor that is `on` while a flight is tracked, with a `stage` attribute; and `entity_id`, the sensor whose attributes are the flight. See [below](#the-guest-faces-flight) |
 | `wifi` | `ssid_entity_id` and `password_entity_id`, whose states are the name and password; `security`, one of `WPA` (the default), `WEP`, or `nopass`; `hidden`, for a network that does not broadcast its name, which the code has to say for a phone to find it; and `qr_url`, the page that draws the code, with `{data}` where the network goes and `{size}` where the side of the code goes, in pixels. With no `qr_url` the name and password are shown alone |
 | `light` | The room's light: `entity_id`; the `icon` and `off_icon` the bulb is drawn with, `mdi:lightbulb` and `mdi:lightbulb-off` unless you say otherwise; and `fill`, what the brightness bar in its colour window is filled with, `light`, following the light's colour and brightness, unless you say `neutral`. It must be a light |
 | `sliders` | Covers and further lights, as bars, each with a `label` and an `icon`, optionally `fill: light`, which fills a light's bar with the light's own colour rather than grey, as strong as the light is bright, and optionally a `toggle_position`: where a tap opens it to, and shuts it from, in place of toggling it. Slatted blinds, shut both all the way down and all the way up and level at half way, want `50`. Anything but a light or a cover is refused when the config loads |
@@ -231,6 +235,31 @@ A light follows a drag on its bar, its dial, or its colour ring as the finger mo
 The alarm's bell arms and disarms it. Disarmed, the bell is all there is, grey, since a time that will not go off is not worth reading. Armed, the bell turns the primary colour and the time is to its right, with a wheel above and below the hours and the minutes. Arming slides the bell from the middle over to the left and writes the time in beside it; disarming erases the time back into the bell and slides the bell back to the middle. The minutes go round the hour without carrying into it, the way a clock's setting wheels do. Pressing moves the time on the panel at once, and it is sent to Home Assistant a moment after the last press, so a run of presses is one change rather than a round trip each. Once sent, the time breathes until Home Assistant has it. Going off is Home Assistant's business: the face only sets the switch and the time, so an automation watching them does the rest.
 
 Everything a guest face draws is added to the allowlists, so there is nothing to list twice. See [what the panel may switch](configuration.md#what-the-panel-may-switch).
+
+#### The guest face's flight
+
+A guest's flight out takes the network's place, wiping in as the network wipes out, and gives it back once the flight has left. The network's room is held meanwhile, so the alarm stays put.
+
+It shows while `visible_when` is `on`, `entity_id`'s `mode` is `departure`, its `status` is not `departed` or `assumed_departed`, and the `stage` of `visible_when` is one of these. Anything else, a pickup among them, leaves the network up.
+
+| `stage` | Status | Dot |
+|---|---|---|
+| `confirmed` | On time | green, with a ring pinging out of it |
+| `delayed` | Delayed 25 min | primary |
+| `takeoff` | Taking off | green, pulsing |
+| `not_departed` | Awaiting departure | primary |
+| `cancelled` | Cancelled | the master warning's red |
+
+Under the status are the flight's details, from `entity_id`'s attributes, each left out while there is nothing to say:
+
+| Row | From |
+|---|---|
+| Flight | `airline` and `flight` |
+| Route | `departure_iata` and `arrival_iata` |
+| Departs, Lands | `departure_` and `arrival_` `actual`, else `estimated`, else `scheduled` plus `delay` minutes, in the panel's time zone |
+| Gate | `departure_gate` |
+
+A cancelled flight keeps only its number and route. The words are all under [`labels`](configuration.md#labels), and the heading is `labels.travel`.
 
 ### The departure face
 
