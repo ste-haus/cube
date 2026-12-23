@@ -22,8 +22,12 @@ const HOME = "home";
 export type Urgency = "imminent" | "soon";
 
 export interface ActiveRoute {
+  /** What the route is known by, the same however a shared trip's lead changes hands. */
+  key: string;
   route: TravelTime;
   minutes: number;
+  /** The routes as configured: one, or for a trip people share, one for each of them. */
+  members: TravelTime[];
 }
 
 export interface Thresholds {
@@ -49,7 +53,7 @@ export function activeRoutes(routes: TravelTime[], read: (entityId: string) => s
     const state = read(route.entity_id);
     const minutes = state === null ? NaN : Number(state);
 
-    return Number.isFinite(minutes) && minutes >= 0 ? [{ route, minutes: Math.round(minutes) }] : [];
+    return Number.isFinite(minutes) && minutes >= 0 ? [{ key: route.entity_id, route, minutes: Math.round(minutes), members: [route] }] : [];
   });
 
   return [...active.filter(isTrip), ...active.filter((entry) => !isTrip(entry))];
@@ -57,6 +61,71 @@ export function activeRoutes(routes: TravelTime[], read: (entityId: string) => s
 
 function isTrip({ route }: ActiveRoute): boolean {
   return route.departure_entity_id !== null;
+}
+
+const EVENT_START_ATTRIBUTE = "start_time";
+const NAME_JOINER = " + ";
+// What a person or a destination reads as when it says nothing of where they are, or it is.
+const NOWHERE = ["", "not_home", "unknown", "unavailable"];
+
+/**
+ * What makes two people's trips the same one: the start of the event, where it is, and where they
+ * are now. Nothing for a trip missing any of them, which is then nobody else's.
+ */
+function tripIdentity(
+  { route }: ActiveRoute,
+  read: (entityId: string) => string | null,
+  attribute: (entityId: string, name: string) => unknown,
+): string | null {
+  const { departure_entity_id, calendar_entity_id, destination_entity_id, person_entity_id } = route;
+  if (!departure_entity_id || !calendar_entity_id || !destination_entity_id || !person_entity_id) {
+    return null;
+  }
+
+  const start = attribute(calendar_entity_id, EVENT_START_ATTRIBUTE);
+  const destination = read(destination_entity_id);
+  const place = read(person_entity_id);
+  const known = [destination, place].every((where) => where !== null && !NOWHERE.includes(where));
+
+  return start && known && departureAt(read(departure_entity_id)) ? JSON.stringify([start, destination, place]) : null;
+}
+
+/**
+ * The routes with each trip people share, to the same event from the same place, made one in the
+ * place of the first of them. It is named for all of them, last to first, and is otherwise the
+ * trip of whoever has to leave first.
+ */
+export function joinShared(
+  active: ActiveRoute[],
+  read: (entityId: string) => string | null,
+  attribute: (entityId: string, name: string) => unknown,
+): ActiveRoute[] {
+  const trips = new Map<string, ActiveRoute[]>();
+
+  for (const entry of active) {
+    const identity = tripIdentity(entry, read, attribute) ?? entry.key;
+    trips.set(identity, [...(trips.get(identity) ?? []), entry]);
+  }
+
+  return [...trips.values()].map((sharing) => (sharing.length > 1 ? sharedTrip(sharing, read) : sharing[0]));
+}
+
+function sharedTrip(sharing: ActiveRoute[], read: (entityId: string) => string | null): ActiveRoute {
+  const leaves = ({ route }: ActiveRoute) => Number(read(route.departure_entity_id as string));
+  const lead = sharing.reduce((first, entry) => (leaves(entry) < leaves(first) ? entry : first));
+  const members = sharing.flatMap((entry) => entry.members);
+  const named = [...members].reverse();
+
+  return {
+    key: sharing[0].key,
+    route: {
+      ...lead.route,
+      name: named.map(({ name }) => name).join(NAME_JOINER),
+      short_name: named.map(({ name, short_name }) => short_name ?? name).join(NAME_JOINER),
+    },
+    minutes: lead.minutes,
+    members,
+  };
 }
 
 /**
