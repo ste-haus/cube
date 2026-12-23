@@ -277,8 +277,6 @@ export interface Figure {
   unit: "hours" | "minutes";
 }
 
-const MINUTES_PER_HALF_HOUR = MINUTES_PER_HOUR / 2;
-
 /** The figures so many minutes show as, to the minute: `45`, `1` and `15`, or `2`. */
 export function durationFigures(minutes: number): Figure[] {
   const hours = Math.floor(minutes / MINUTES_PER_HOUR);
@@ -293,14 +291,6 @@ export function durationFigures(minutes: number): Figure[] {
   }
 
   return figures;
-}
-
-/**
- * The figures a countdown of so many minutes shows: to the minute under an hour, and from there
- * up to the half hour, rounded down so it never gives more time than there is.
- */
-export function countdownFigures(minutes: number): Figure[] {
-  return durationFigures(minutes < MINUTES_PER_HOUR ? minutes : minutes - (minutes % MINUTES_PER_HALF_HOUR));
 }
 
 const CLOCK_PAD = 2;
@@ -458,14 +448,11 @@ export function trendOf(history: HistoryState[], minutes: number): number | null
   return null;
 }
 
-const PLACE_GAP = /\s+/g;
-const PLACE_GAP_TO = " ";
+const NO_DESTINATION = ["", "unknown", "unavailable"];
 
-/** Whether two places are written the same, give or take case and spacing. */
-export function samePlace(one: string | null, other: string | null): boolean {
-  const plain = (place: string) => place.trim().replace(PLACE_GAP, PLACE_GAP_TO).toLowerCase();
-
-  return Boolean(one && other) && plain(one as string) === plain(other as string);
+/** Whether a destination entity's state says somewhere to go. */
+export function hasDestination(state: string | null): boolean {
+  return state !== null && !NO_DESTINATION.includes(state);
 }
 
 /*

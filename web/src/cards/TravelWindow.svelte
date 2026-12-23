@@ -12,10 +12,10 @@
     clockTime,
     countdownClock,
     destinationFromName,
+    hasDestination,
     localMoment,
     MINUS_SIGN,
     momentOf,
-    samePlace,
     timeAgo,
     trafficDelay,
     trendOf,
@@ -43,8 +43,8 @@
    * phased by the page's clock so the two stay in step.
    *
    * A trip with a person to send it to, on a face with an event to send it by, is sent to their
-   * phone, and a trip people share to each of theirs, by holding its event, the reticle closing in over the hold as it does on the floorplan,
-   * and only when the event is where the trip is going. The window then closes only at a tap on
+   * phone, and a trip people share to each of theirs, by holding its event, the reticle
+   * closing in over the hold as it does on the floorplan. The window then closes only at a tap on
    * the glass around it; without one, nothing in it is something to press, so a tap anywhere
    * closes it. Either way it closes itself a while after it was last touched.
    */
@@ -278,16 +278,14 @@
 
   /*
    * Only a trip is sent: a route that is always there is one its person already knows the way
-   * on. And only when the event shown is the one the trip is for, which is when its location is
-   * where the trip is going; otherwise the phone would be sent somewhere the window does not say.
+   * on. And only with an event to hold, and somewhere to send them.
    */
   const canSend = $derived(
     sendEvent !== null &&
       route.person_entity_id !== null &&
       route.departure_entity_id !== null &&
-      routedTo !== null &&
-      event !== null &&
-      samePlace(event.location, destination),
+      hasDestination(routedTo) &&
+      event !== null,
   );
 
   let holdTimer: number | null = null;

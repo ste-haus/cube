@@ -7,11 +7,11 @@ import {
   commuteSlowness,
   countdown,
   countdownClock,
-  countdownFigures,
   departureAt,
   departureTime,
   destinationFromName,
   durationFigures,
+  hasDestination,
   joinShared,
   leavesFromHome,
   localMoment,
@@ -20,7 +20,6 @@ import {
   trafficDelay,
   trafficSlowness,
   trendOf,
-  samePlace,
   shownMap,
   slowness,
   urgency,
@@ -145,31 +144,14 @@ describe("countdown", () => {
   });
 });
 
-describe("countdownFigures", () => {
-  const shown = (minutes: number) => countdownFigures(minutes).map(({ value, unit }) => `${value} ${unit}`);
-
-  it("gives the minutes under an hour", () => {
-    expect(shown(1)).toEqual(["1 minutes"]);
-    expect(shown(59)).toEqual(["59 minutes"]);
-  });
-
-  it("gives half hours from an hour up, never more time than there is", () => {
-    expect(shown(60)).toEqual(["1 hours"]);
-    expect(shown(89)).toEqual(["1 hours"]);
-    expect(shown(90)).toEqual(["1 hours", "30 minutes"]);
-    expect(shown(119)).toEqual(["1 hours", "30 minutes"]);
-    expect(shown(120)).toEqual(["2 hours"]);
-    expect(shown(141)).toEqual(["2 hours"]);
-  });
-});
-
 describe("durationFigures", () => {
   const shown = (minutes: number) => durationFigures(minutes).map(({ value, unit }) => `${value} ${unit}`);
 
-  it("keeps a drive to the minute", () => {
+  it("keeps hours and minutes, to the minute", () => {
     expect(shown(0)).toEqual(["0 minutes"]);
     expect(shown(45)).toEqual(["45 minutes"]);
     expect(shown(75)).toEqual(["1 hours", "15 minutes"]);
+    expect(shown(119)).toEqual(["1 hours", "59 minutes"]);
   });
 
   it("leaves the minutes off a whole number of hours", () => {
@@ -503,11 +485,10 @@ describe("trendOf", () => {
   });
 });
 
-describe("samePlace", () => {
-  it("matches places written alike, give or take case and spacing", () => {
-    expect(samePlace("Botanica,  701 Amidon St", " botanica, 701 amidon st ")).toBe(true);
-    expect(samePlace("Botanica", "Midas")).toBe(false);
-    expect(samePlace(null, "Midas")).toBe(false);
+describe("hasDestination", () => {
+  it("takes anything but a state that says nothing", () => {
+    expect(hasDestination("48.7892834,-122.5343848")).toBe(true);
+    expect([null, "", "unknown", "unavailable"].some(hasDestination)).toBe(false);
   });
 });
 

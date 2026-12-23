@@ -11,7 +11,6 @@
     BREATHE_MS,
     carouselStrip,
     countdown,
-    countdownFigures,
     departureAt,
     departureTime,
     durationFigures,
@@ -38,7 +37,7 @@
    *
    * A route that is always there to be read, like a commute, shows how long it takes. A route tied
    * to a particular trip counts down to when to leave for it instead, from below nought as a
-   * launch does, in half hours until the last one and then in minutes, then shows
+   * launch does, in hours and minutes, then shows
    * `leave_now_icon` once that time has come, and says what the time is. It is left out until it is
    * within `show_within_minutes` of that time, when that is set. People going to the same event
    * from the same place share one card, named for all of them.
@@ -258,7 +257,7 @@
       : null
     : commuteSlowness(minutes, numberOf(route.usual_entity_id), numberOf(route.free_flow_entity_id), options)}
   {@const count = leave ? countdown(leave, now) : minutes}
-  {@const figures = count === null ? [] : leave ? countdownFigures(-count) : durationFigures(count)}
+  {@const figures = count === null ? [] : durationFigures(Math.abs(count))}
   <!-- Its beat is phased by the page's clock, so it keeps time with its window's brackets. -->
   <li
     class="travel__route {level ? `travel__route--${level}` : ''}"
