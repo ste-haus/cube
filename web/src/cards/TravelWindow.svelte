@@ -43,7 +43,7 @@
    * phased by the page's clock so the two stay in step.
    *
    * A trip with a person to send it to, on a face with an event to send it by, is sent to their
-   * phone by holding its event, the reticle closing in over the hold as it does on the floorplan,
+   * phone, and a trip people share to each of theirs, by holding its event, the reticle closing in over the hold as it does on the floorplan,
    * and only when the event is where the trip is going. The window then closes only at a tap on
    * the glass around it; without one, nothing in it is something to press, so a tap anywhere
    * closes it. Either way it closes itself a while after it was last touched.
@@ -74,6 +74,7 @@
 
   let {
     route,
+    members,
     minutes,
     leave,
     home,
@@ -86,6 +87,8 @@
     onclose,
   }: {
     route: TravelTime;
+    /** The routes it stands for, one for each person sharing the trip, whose phones it is sent to. */
+    members: TravelTime[];
     /** The route's minutes, as the card shows them when it is not counting down. */
     minutes: number;
     /** When to leave, for a trip that knows. */
@@ -350,14 +353,18 @@
 
     let outcome: Sending = "sent";
     try {
-      await fireEvent(sendEvent, {
-        route: route.entity_id,
-        name: route.name,
-        person: route.person_entity_id,
-        destination: routedTo,
-        label: destination,
-        maps,
-      });
+      await Promise.all(
+        members.map((member) =>
+          fireEvent(sendEvent, {
+            route: member.entity_id,
+            name: member.name,
+            person: member.person_entity_id,
+            destination: routedTo,
+            label: destination,
+            maps,
+          }),
+        ),
+      );
     } catch {
       outcome = "failed";
     }

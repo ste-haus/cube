@@ -12,6 +12,7 @@ import {
   departureTime,
   destinationFromName,
   durationFigures,
+  joinShared,
   leavesFromHome,
   localMoment,
   momentOf,
@@ -173,6 +174,65 @@ describe("durationFigures", () => {
 
   it("leaves the minutes off a whole number of hours", () => {
     expect(shown(120)).toEqual(["2 hours"]);
+  });
+});
+
+describe("joinShared", () => {
+  const trip = (who: string): TravelTime => ({
+    ...ALICE,
+    entity_id: `sensor.${who}`,
+    name: who,
+    departure_entity_id: `sensor.${who}_leave`,
+    person_entity_id: `person.${who}`,
+    calendar_entity_id: `calendar.${who}`,
+    destination_entity_id: `sensor.${who}_to`,
+  });
+  const SHARED = {
+    "sensor.ann": "8",
+    "sensor.ann_leave": "2000",
+    "sensor.ann_to": "48.7,-122.5",
+    "person.ann": "home",
+    "calendar.ann": "2026-10-01 18:40:00",
+    "sensor.ben": "9",
+    "sensor.ben_leave": "1940",
+    "sensor.ben_to": "48.7,-122.5",
+    "person.ben": "home",
+    "calendar.ben": "2026-10-01 18:40:00",
+    "sensor.commute": "18",
+  };
+  const joined = (states: Record<string, string>) => {
+    const read = reader({ ...SHARED, ...states });
+
+    return joinShared(activeRoutes([trip("ann"), trip("ben"), COMMUTE], read), read, (entityId) => read(entityId));
+  };
+  const names = (states: Record<string, string>) => joined(states).map(({ route }) => route.name);
+
+  it("makes one trip of the same event from the same place, named last to first", () => {
+    expect(names({})).toEqual(["ben + ann", "Commute"]);
+  });
+
+  it("goes by whoever has to leave first, and is known by the first either way", () => {
+    const [shared] = joined({});
+
+    expect(shared.key).toBe("sensor.ann");
+    expect(shared.minutes).toBe(9);
+    expect(shared.route.departure_entity_id).toBe("sensor.ben_leave");
+    expect(joined({ "sensor.ann_leave": "1000" })[0]).toMatchObject({ key: "sensor.ann", minutes: 8 });
+  });
+
+  it("keeps a route for each person, to send it to", () => {
+    expect(joined({})[0].members.map(({ person_entity_id }) => person_entity_id)).toEqual(["person.ann", "person.ben"]);
+  });
+
+  it("keeps different events, destinations, and places apart", () => {
+    expect(names({ "calendar.ben": "2026-10-01 19:00:00" })).toEqual(["ann", "ben", "Commute"]);
+    expect(names({ "sensor.ben_to": "48.8,-122.4" })).toEqual(["ann", "ben", "Commute"]);
+    expect(names({ "person.ben": "Lab" })).toEqual(["ann", "ben", "Commute"]);
+  });
+
+  it("does not take two people who are both out for being together", () => {
+    expect(names({ "person.ann": "not_home", "person.ben": "not_home" })).toEqual(["ann", "ben", "Commute"]);
+    expect(names({ "person.ann": "unavailable", "person.ben": "unavailable" })).toEqual(["ann", "ben", "Commute"]);
   });
 });
 

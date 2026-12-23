@@ -15,6 +15,7 @@
     departureAt,
     departureTime,
     durationFigures,
+    joinShared,
     leavesFromHome,
     MINUS_SIGN,
     PULSE_MS,
@@ -39,7 +40,8 @@
    * to a particular trip counts down to when to leave for it instead, from below nought as a
    * launch does, in half hours until the last one and then in minutes, then shows
    * `leave_now_icon` once that time has come, and says what the time is. It is left out until it is
-   * within `show_within_minutes` of that time, when that is set.
+   * within `show_within_minutes` of that time, when that is set. People going to the same event
+   * from the same place share one card, named for all of them.
    * Once leaving is soon the countdown and the time breathe in the primary colour, and once it is
    * imminent or gone they pulse, faster and deeper, in the secondary, the way the fuel gauges go
    * from one colour to the other. A route that is always there takes the same colours and beats
@@ -103,7 +105,9 @@
     return Number.isFinite(value) ? value : null;
   }
 
-  const active = $derived(withinReach(activeRoutes(options.travel_times, read), read, now, options.show_within_minutes));
+  const attribute = (entityId: string, name: string) => ha.attribute(entityId, name);
+  const trips = $derived(joinShared(activeRoutes(options.travel_times, read), read, attribute));
+  const active = $derived(withinReach(trips, read, now, options.show_within_minutes));
   const carousel = $derived(active.length > SHOWING);
 
   /* Which route leads the pair, and which way the strip is sliding while a swipe plays out. Once
@@ -200,24 +204,24 @@
    * press that moved further than a tap is a swipe, of the carousel or the cube, and opens
    * nothing. The carousel does not go back to its first pair behind an open window, and starts
    * its wait again once the window is closed. */
-  let opened = $state<{ entityId: string; from: Box } | null>(null);
+  let opened = $state<{ key: string; from: Box } | null>(null);
   let away = $state<string | null>(null);
 
-  const openedEntry = $derived(opened ? (active.find(({ route }) => route.entity_id === opened?.entityId) ?? null) : null);
+  const openedEntry = $derived(opened ? (active.find(({ key }) => key === opened?.key) ?? null) : null);
 
-  function tapRoute(event: MouseEvent, entityId: string): void {
+  function tapRoute(event: MouseEvent, key: string): void {
     if (!tapped(event) || opened !== null || sliding !== AT_REST) {
       return;
     }
 
     const card = (event.currentTarget as HTMLElement).closest(CARD_SELECTOR) ?? (event.currentTarget as HTMLElement);
-    open(card, entityId);
+    open(card, key);
   }
 
-  function open(card: Element, entityId: string): void {
+  function open(card: Element, key: string): void {
     const { left, top, width, height } = card.getBoundingClientRect();
-    opened = { entityId, from: { left, top, width, height } };
-    away = entityId;
+    opened = { key, from: { left, top, width, height } };
+    away = key;
     lead.hold();
   }
 
@@ -242,7 +246,7 @@
   }
 </script>
 
-{#snippet card({ route, minutes }: ActiveRoute)}
+{#snippet card({ key, route, minutes }: ActiveRoute)}
   {@const leave = route.departure_entity_id ? departureAt(ha.state(route.departure_entity_id)) : null}
   {@const home = leavesFromHome(route, read)}
   <!-- A trip is coloured by when to leave; a route that is always there, by how much slower than
@@ -258,7 +262,7 @@
   <!-- Its beat is phased by the page's clock, so it keeps time with its window's brackets. -->
   <li
     class="travel__route {level ? `travel__route--${level}` : ''}"
-    class:travel__route--away={away === route.entity_id}
+    class:travel__route--away={away === key}
     style:--travel-phase={level ? beatPhase(BEAT_MS[level]) : undefined}
   >
     <!-- Spans rather than divs, since a button holds only phrasing content; each is set as a block. -->
@@ -268,7 +272,7 @@
       aria-label={route.short_name ?? route.name}
       onpointerdown={press}
       onpointercancel={forget}
-      onclick={(event) => tapRoute(event, route.entity_id)}
+      onclick={(event) => tapRoute(event, key)}
     >
       <span class="travel__name">{route.short_name ?? route.name}</span>
       <span class="travel__minutes" class:travel__minutes--hours={figures.some(({ unit }) => unit === "hours")}>
@@ -345,7 +349,7 @@
     </div>
   {:else}
     <ul class="travel__routes">
-      {#each strip as entry (entry.route.entity_id)}
+      {#each strip as entry (entry.key)}
         {@render card(entry)}
       {/each}
     </ul>
@@ -356,6 +360,7 @@
   {@const leave = openedEntry.route.departure_entity_id ? departureAt(ha.state(openedEntry.route.departure_entity_id)) : null}
   <TravelWindow
     route={openedEntry.route}
+    members={openedEntry.members}
     minutes={openedEntry.minutes}
     {leave}
     home={leavesFromHome(openedEntry.route, read)}
