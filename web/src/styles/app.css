@@ -253,6 +253,8 @@
   --gauge-value-size: 3.2rem;
   --gauge-name-size: 1.06rem;
   --travel-minutes-size: 8.4rem;
+  /* As large as an hours figure can be with a sign, hours, and minutes all on one card. */
+  --travel-hours-size: 7rem;
   /* How far a trip that is soon fades at the bottom of each breath, about as far as a lit caution
    * dims, and how far an imminent one fades at each pulse. */
   --travel-breathe-opacity: 0.55;
@@ -281,6 +283,8 @@
   /* How far the unit stands off the figure, and the room kept either side of the digits for the
    * sign and the unit to hang into: as wide as the minus sign, the wider of the two. */
   --travel-unit-indent: 0.15em;
+  /* What stands between a figure's hours and its minutes, in the size of the unit before it. */
+  --travel-figure-gap: 0.3em;
   --travel-unit-room: 4.8rem;
   /* How wide an outline pares a travel icon down with: half of it eats into each edge. */
   --travel-icon-pare: 0.05em;

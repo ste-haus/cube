@@ -1428,6 +1428,20 @@ def test_a_trip_is_imminent_at_five_minutes_and_soon_at_fifteen_unless_told_othe
     assert (options["imminent_minutes"], options["soon_minutes"]) == (5, 15)
 
 
+def test_a_trip_shows_as_soon_as_it_has_a_travel_time_unless_told_otherwise():
+    options = departure().profiles["hall"].faces["back"].options
+
+    assert options["show_within_minutes"] is None
+
+
+def test_a_trip_can_wait_until_it_is_close_to_leaving():
+    dashboard = Dashboard.model_validate(
+        departure_face(map=TRAFFIC_CAMERA, travel_times=COMMUTE_ONLY, show_within_minutes=120)
+    )
+
+    assert dashboard.profiles["hall"].faces["back"].options["show_within_minutes"] == 120
+
+
 def test_a_trip_cannot_be_soon_after_it_is_imminent():
     with pytest.raises(ValidationError, match="soon_minutes"):
         Dashboard.model_validate(

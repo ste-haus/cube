@@ -617,6 +617,8 @@ labels:
   travel_send_failed: Not sent
   leave_by: Leave by
   minutes: min
+  hours_short: h
+  minutes_short: m
   leave_now: Now
   departed: Gone
   incidents: Active incidents

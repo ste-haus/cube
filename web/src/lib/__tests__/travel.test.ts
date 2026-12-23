@@ -7,9 +7,11 @@ import {
   commuteSlowness,
   countdown,
   countdownClock,
+  countdownFigures,
   departureAt,
   departureTime,
   destinationFromName,
+  durationFigures,
   leavesFromHome,
   localMoment,
   momentOf,
@@ -21,6 +23,7 @@ import {
   shownMap,
   slowness,
   urgency,
+  withinReach,
 } from "../travel";
 import type { MapCamera, TravelTime } from "../types";
 
@@ -138,6 +141,62 @@ describe("countdown", () => {
   it("gives no number once the time has come", () => {
     expect(countdown(inMinutes(0), NOW)).toBeNull();
     expect(countdown(inMinutes(-3.2), NOW)).toBeNull();
+  });
+});
+
+describe("countdownFigures", () => {
+  const shown = (minutes: number) => countdownFigures(minutes).map(({ value, unit }) => `${value} ${unit}`);
+
+  it("gives the minutes under an hour", () => {
+    expect(shown(1)).toEqual(["1 minutes"]);
+    expect(shown(59)).toEqual(["59 minutes"]);
+  });
+
+  it("gives half hours from an hour up, never more time than there is", () => {
+    expect(shown(60)).toEqual(["1 hours"]);
+    expect(shown(89)).toEqual(["1 hours"]);
+    expect(shown(90)).toEqual(["1 hours", "30 minutes"]);
+    expect(shown(119)).toEqual(["1 hours", "30 minutes"]);
+    expect(shown(120)).toEqual(["2 hours"]);
+    expect(shown(141)).toEqual(["2 hours"]);
+  });
+});
+
+describe("durationFigures", () => {
+  const shown = (minutes: number) => durationFigures(minutes).map(({ value, unit }) => `${value} ${unit}`);
+
+  it("keeps a drive to the minute", () => {
+    expect(shown(0)).toEqual(["0 minutes"]);
+    expect(shown(45)).toEqual(["45 minutes"]);
+    expect(shown(75)).toEqual(["1 hours", "15 minutes"]);
+  });
+
+  it("leaves the minutes off a whole number of hours", () => {
+    expect(shown(120)).toEqual(["2 hours"]);
+  });
+});
+
+describe("withinReach", () => {
+  const LIMIT = 120;
+  const leavingIn = (minutes: number) => String(inMinutes(minutes).getTime() / 1000);
+  const shown = (leave: string, within: number | null) => {
+    const read = reader({ "sensor.alice": "8", "sensor.alice_leave": leave, "sensor.commute": "18" });
+
+    return withinReach(activeRoutes([ALICE, COMMUTE], read), read, NOW, within).map(({ route }) => route.name);
+  };
+
+  it("leaves out a trip until it is close enough to leaving", () => {
+    expect(shown(leavingIn(121), LIMIT)).toEqual(["Commute"]);
+    expect(shown(leavingIn(120), LIMIT)).toEqual(["Alice", "Commute"]);
+  });
+
+  it("keeps a trip that is late, or has no time to leave", () => {
+    expect(shown(leavingIn(-10), LIMIT)).toEqual(["Alice", "Commute"]);
+    expect(shown("-", LIMIT)).toEqual(["Alice", "Commute"]);
+  });
+
+  it("keeps every trip with no limit", () => {
+    expect(shown(leavingIn(600), null)).toEqual(["Alice", "Commute"]);
   });
 });
 

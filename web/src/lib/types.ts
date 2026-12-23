@@ -364,6 +364,8 @@ export interface DepartureFaceOptions {
   /** Minutes before a trip's time to leave that it is imminent, and that it is soon. */
   imminent_minutes: number;
   soon_minutes: number;
+  /** How long before its time to leave a trip first shows; null for as soon as it has a travel time. */
+  show_within_minutes: number | null;
   /** How far over its usual time, in percent, a route that is always there is slower, and much slower. */
   slower_percent: number;
   much_slower_percent: number;
@@ -650,6 +652,8 @@ export interface Labels {
   travel_send_failed: string;
   leave_by: string;
   minutes: string;
+  hours_short: string;
+  minutes_short: string;
   leave_now: string;
   departed: string;
   incidents: string;
