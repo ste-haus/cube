@@ -684,7 +684,9 @@ class Labels(BaseModel):
     travel_sent: str = Field(default="Sent", description="A route's window: the phone once it has sent")
     travel_send_failed: str = Field(default="Not sent", description="A route's window: the phone when it could not send")
     leave_by: str = Field(default="Leave by", description="What a route's departure time is labelled")
-    minutes: str = Field(default="min", description="The unit after a route's travel time")
+    minutes: str = Field(default="min", description="The unit after a route's travel time in its window, and an incident's")
+    hours_short: str = Field(default="h", description="The unit after the hours on a route's card")
+    minutes_short: str = Field(default="m", description="The unit after the minutes on a route's card")
     leave_now: str = Field(default="Now", description="What a trip's icon is called once its time to leave has come")
     departed: str = Field(default="Gone", description="What a trip's icon is called once its person has left")
     incidents: str = Field(
@@ -1490,6 +1492,11 @@ class DepartureFaceOptions(CameraFaceOptions):
         default=DEFAULT_DEPARTURE_SOON_MINUTES,
         ge=0,
         description="Minutes before a trip's time to leave that it is soon",
+    )
+    show_within_minutes: float | None = Field(
+        default=None,
+        ge=0,
+        description="Minutes before a trip's time to leave that it first shows; unset, as soon as it has a travel time",
     )
     slower_percent: float = Field(
         default=DEFAULT_SLOWER_PERCENT,

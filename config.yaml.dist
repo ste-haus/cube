@@ -63,6 +63,9 @@ profiles:
               name: Commute
           imminent_minutes: 5
           soon_minutes: 15
+          # A trip is left out until it is this close to its time to leave. Unset, it shows as soon as
+          # it has a travel time.
+          show_within_minutes: 120
           leave_now_icon: mdi:run-fast
           # A trip that names a person is sent to their phone by a tap on its event, which fires this
           # with the route, the person, and the destination. Unset, nothing sends.

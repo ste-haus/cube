@@ -11,13 +11,16 @@
     BREATHE_MS,
     carouselStrip,
     countdown,
+    countdownFigures,
     departureAt,
     departureTime,
+    durationFigures,
     leavesFromHome,
     MINUS_SIGN,
     PULSE_MS,
     commuteSlowness,
     urgency,
+    withinReach,
     type ActiveRoute,
   } from "../lib/travel";
   import type { DepartureFaceOptions, Labels } from "../lib/types";
@@ -34,7 +37,9 @@
    *
    * A route that is always there to be read, like a commute, shows how long it takes. A route tied
    * to a particular trip counts down to when to leave for it instead, from below nought as a
-   * launch does, then shows `leave_now_icon` once that time has come, and says what the time is.
+   * launch does, in half hours until the last one and then in minutes, then shows
+   * `leave_now_icon` once that time has come, and says what the time is. It is left out until it is
+   * within `show_within_minutes` of that time, when that is set.
    * Once leaving is soon the countdown and the time breathe in the primary colour, and once it is
    * imminent or gone they pulse, faster and deeper, in the secondary, the way the fuel gauges go
    * from one colour to the other. A route that is always there takes the same colours and beats
@@ -98,7 +103,7 @@
     return Number.isFinite(value) ? value : null;
   }
 
-  const active = $derived(activeRoutes(options.travel_times, read));
+  const active = $derived(withinReach(activeRoutes(options.travel_times, read), read, now, options.show_within_minutes));
   const carousel = $derived(active.length > SHOWING);
 
   /* Which route leads the pair, and which way the strip is sliding while a swipe plays out. Once
@@ -249,6 +254,7 @@
       : null
     : commuteSlowness(minutes, numberOf(route.usual_entity_id), numberOf(route.free_flow_entity_id), options)}
   {@const count = leave ? countdown(leave, now) : minutes}
+  {@const figures = count === null ? [] : leave ? countdownFigures(-count) : durationFigures(count)}
   <!-- Its beat is phased by the page's clock, so it keeps time with its window's brackets. -->
   <li
     class="travel__route {level ? `travel__route--${level}` : ''}"
@@ -265,7 +271,7 @@
       onclick={(event) => tapRoute(event, route.entity_id)}
     >
       <span class="travel__name">{route.short_name ?? route.name}</span>
-      <span class="travel__minutes">
+      <span class="travel__minutes" class:travel__minutes--hours={figures.some(({ unit }) => unit === "hours")}>
         {#if count === null && !home}
           <span class="travel__now travel__now--departed" role="img" aria-label={labels.departed}>
             <Icon name={options.departed_icon} />
@@ -275,8 +281,10 @@
             <Icon name={options.leave_now_icon} />
           </span>
         {:else}
-          {#if count < 0}<span class="travel__sign">{MINUS_SIGN}</span>{/if}{Math.abs(count)}<span class="travel__unit"
-            >{labels.minutes}</span
+          <span class="travel__figures"
+            >{#if count < 0}<span class="travel__sign">{MINUS_SIGN}</span>{/if}{#each figures as { value, unit } (unit)}{value}<span
+                class="travel__unit">{unit === "hours" ? labels.hours_short : labels.minutes_short}</span
+              >{/each}</span
           >
         {/if}
       </span>
@@ -515,6 +523,26 @@
     font-size: var(--travel-minutes-size);
     font-weight: var(--weight-thin);
     line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  /* Hours are wider than the digits alone have room for, so the sign and the units take their own
+   * width here, smaller, and the whole of it is centred under the name. Only the figures shrink,
+   * inside a line still as tall as the minutes', so both cards keep one baseline. */
+  .travel__minutes--hours {
+    padding-inline: 0;
+  }
+
+  .travel__minutes--hours .travel__figures {
+    font-size: var(--travel-hours-size);
+  }
+
+  .travel__minutes--hours :is(.travel__sign, .travel__unit) {
+    width: auto;
+  }
+
+  .travel__minutes--hours .travel__unit:not(:last-child) {
+    margin-right: var(--travel-figure-gap);
   }
 
   /* The icon stands in the number's place, as tall as its figures. Its glyphs are filled shapes

@@ -60,6 +60,27 @@ function isTrip({ route }: ActiveRoute): boolean {
 }
 
 /**
+ * The routes without the trips whose time to leave is more than `within` minutes off. A trip with
+ * no time to leave stays, as do the routes that are always there; null leaves every route.
+ */
+export function withinReach(
+  active: ActiveRoute[],
+  read: (entityId: string) => string | null,
+  now: Date,
+  within: number | null,
+): ActiveRoute[] {
+  if (within === null) {
+    return active;
+  }
+
+  return active.filter(({ route }) => {
+    const leave = route.departure_entity_id === null ? null : departureAt(read(route.departure_entity_id));
+
+    return leave === null || minutesLeft(leave, now) <= within;
+  });
+}
+
+/**
  * The cards a looping carousel lays out at `offset`: the ones showing, with one more either side
  * for a swipe to slide in from, wrapping round the ends of the list.
  */
@@ -180,6 +201,37 @@ export function countdown(leave: Date, now: Date): number | null {
   const left = minutesLeft(leave, now);
 
   return left > 0 ? -Math.ceil(left) : null;
+}
+
+export interface Figure {
+  value: string;
+  unit: "hours" | "minutes";
+}
+
+const MINUTES_PER_HALF_HOUR = MINUTES_PER_HOUR / 2;
+
+/** The figures so many minutes show as, to the minute: `45`, `1` and `15`, or `2`. */
+export function durationFigures(minutes: number): Figure[] {
+  const hours = Math.floor(minutes / MINUTES_PER_HOUR);
+  const rest = minutes % MINUTES_PER_HOUR;
+  const figures: Figure[] = [];
+
+  if (hours > 0) {
+    figures.push({ value: String(hours), unit: "hours" });
+  }
+  if (rest > 0 || hours === 0) {
+    figures.push({ value: String(rest), unit: "minutes" });
+  }
+
+  return figures;
+}
+
+/**
+ * The figures a countdown of so many minutes shows: to the minute under an hour, and from there
+ * up to the half hour, rounded down so it never gives more time than there is.
+ */
+export function countdownFigures(minutes: number): Figure[] {
+  return durationFigures(minutes < MINUTES_PER_HOUR ? minutes : minutes - (minutes % MINUTES_PER_HALF_HOUR));
 }
 
 const CLOCK_PAD = 2;
